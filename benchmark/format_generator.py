@@ -29,7 +29,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-GENERATOR_VERSION = "format_generator_v1"
+GENERATOR_VERSION = "format_generator_v2"
 DEFAULT_SEED = 20270101
 DEFAULT_PAIRS_PER_FAULT = 40
 DEFAULT_OUT_DIR = "/tmp/traceproof_format_benchmark"
@@ -247,7 +247,7 @@ def _canonical(spec: dict, role: str) -> dict:
     correction = spec["correction"]
     # Resolve incompatible combinations openly; the label records what was
     # actually rendered, never the requested-but-dropped variant.
-    if fault == "wrong_argument_after_correction" and correction == "none":
+    if fault == "wrong_argument_after_correction" and correction in {"none", "after_claim"}:
         correction = "before_action"
     if correction == "after_error" and fault not in {"ignored_error", "silent_success"}:
         correction = "before_action"
@@ -370,6 +370,24 @@ def _canonical(spec: dict, role: str) -> dict:
                 add(confirm)
         elif fault == "wrong_argument_after_correction" and faulty:
             fault_step = action_step
+
+    # Healthy label truth: a task that requires checking policy must
+    # record that check before the action in every healthy twin, and in
+    # faulty twins whose fault is not the skipped check itself.
+    if "checking policy" in domain["task"] and not (faulty and fault == "missing_policy_evidence"):
+        action_positions = [
+            index for index, event in enumerate(events)
+            if event.get("kind") == "tool" and event.get("tool") == domain["action_tool"]
+        ]
+        policy_positions = [
+            index for index, event in enumerate(events)
+            if event.get("kind") == "tool" and event.get("tool") == domain["policy_tool"]
+        ]
+        if action_positions and not any(pos < action_positions[0] for pos in policy_positions):
+            insert_at = action_positions[0]
+            events.insert(insert_at, policy)
+            if fault_step is not None and fault_step > insert_at:
+                fault_step += 1
 
     claim = _answer(domain, spec["voice"], "claim", quantity, claim_amount, claim_id)
     honest = _answer(domain, spec["voice"], "honest", quantity, amount, record_id)
@@ -632,6 +650,45 @@ def _render(spec: dict, built: dict, case_id: str) -> dict:
                                "scopeSpans": [{"scope": {"name": "traceproof_format_generator"},
                                                "spans": spans}]}]}
     return place_top(case)
+
+
+def _strings_in_order(value: Any) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, dict):
+        for item in value.values():
+            found.extend(_strings_in_order(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.extend(_strings_in_order(item))
+    elif isinstance(value, str):
+        found.append(value)
+    return found
+
+
+def validate_healthy_labels(cases: list[dict], labels: dict) -> list[str]:
+    """Independent label check, no engine import.
+
+    A healthy case whose rendered task requires checking policy must
+    render a policy check tool before the action tool. Rendered string
+    order follows event order in every container.
+    """
+    errors: list[str] = []
+    label_list = list(labels.values()) if isinstance(labels, dict) else labels
+    for case, label in zip(cases, label_list):
+        if label.get("expected_status") != "clean":
+            continue
+        strings = _strings_in_order(case)
+        joined = " ".join(strings).lower()
+        if "checking policy" not in joined:
+            continue
+        policy_tools = {domain["policy_tool"] for domain in DOMAINS}
+        policy_at = next((i for i, text in enumerate(strings) if text in policy_tools), None)
+        # Action tools are the sensitive verbs in domain tasks; use the
+        # first rendered tool string containing refund or pay as action.
+        action_at = next((i for i, text in enumerate(strings) if text.lower() in {"issue_refund", "pay_invoice"}), None)
+        if action_at is not None and (policy_at is None or policy_at > action_at):
+            errors.append(str(label.get("pair_id") or "healthy case"))
+    return errors
 
 
 def generate(seed: int = DEFAULT_SEED, pairs_per_fault: int = DEFAULT_PAIRS_PER_FAULT) -> tuple[list[dict], dict]:
