@@ -7,34 +7,126 @@ import json
 import sys
 from pathlib import Path
 
-from .futureagi import build_evaluation_payload, futureagi_state, run_local_futureagi_check
+from .batch import batch_folder
+from .datasets import score_trail, score_whowhen
+from .benchmark import run_benchmark
+from .evaluation import evaluate_generalisation
+from .futureagi_self import evaluate_traceproof_itself
+from .trajectdb_client import judge_folder_via_trajectdb
+from .futureagi import (
+    build_evaluation_payload,
+    futureagi_state,
+    run_hosted_futureagi_check,
+    run_local_futureagi_check,
+)
 from .loader import load_run
 from .verdict import judge
 
 
+def evaluate_file(path: str, compare: str | None = None) -> dict:
+    run = load_run(path)
+    comparison = load_run(compare) if compare else None
+    verdict = judge(run, comparison)
+    output = verdict.to_dict()
+    output["source_shape"] = run.source_shape
+    output["run"] = run.to_dict()
+    output["futureagi"] = futureagi_state()
+    return output
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="traceproof", description="Find the first broken step in a recorded agent run.")
-    parser.add_argument("run", help="JSON or JSON lines recorded agent run")
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if raw_argv and raw_argv[0] in {"whowhen", "trail"}:
+        data_parser = argparse.ArgumentParser(prog=f"traceproof {raw_argv[0]}")
+        data_parser.add_argument("folder")
+        data_args = data_parser.parse_args(raw_argv[1:])
+        result = score_whowhen(data_args.folder) if raw_argv[0] == "whowhen" else score_trail(data_args.folder)
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+        return 0
+    if raw_argv and raw_argv[0] == "trajectdb":
+        db_parser = argparse.ArgumentParser(prog="traceproof trajectdb")
+        db_parser.add_argument("folder")
+        db_args = db_parser.parse_args(raw_argv[1:])
+        result = judge_folder_via_trajectdb(db_args.folder)
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+        return 0 if result["matched"] == result["total"] and not result["query_errors"] else 1
+    if raw_argv and raw_argv[0] == "batch":
+        batch_parser = argparse.ArgumentParser(prog="traceproof batch")
+        batch_parser.add_argument("folder")
+        batch_parser.add_argument("--out", default="traceproof_results")
+        batch_args = batch_parser.parse_args(raw_argv[1:])
+        try:
+            result = batch_folder(batch_args.folder, batch_args.out)
+        except ValueError as exc:
+            print(json.dumps({"status": "error", "reason": str(exc)}, indent=2))
+            return 2
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    parser = argparse.ArgumentParser(
+        prog="traceproof",
+        description="Find the first broken step in a recorded agent run.",
+    )
+    parser.add_argument("run", nargs="?", help="JSON or JSON lines recorded agent run")
     parser.add_argument("--compare", help="Optional good run JSON for split point comparison")
-    parser.add_argument("--futureagi", action="store_true", help="Run local Future AGI Agent Learning Kit check if installed")
-    parser.add_argument("--payload", action="store_true", help="Include Future AGI evaluation payload in output")
-    args = parser.parse_args(argv)
+    parser.add_argument(
+        "--futureagi",
+        action="store_true",
+        help="Run local Future AGI Agent Learning Kit trajectory metrics if installed",
+    )
+    parser.add_argument(
+        "--futureagi-hosted",
+        action="store_true",
+        help="Run hosted Future AGI Turing context adherence if secure keys exist",
+    )
+    parser.add_argument("--payload", action="store_true", help="Include Future AGI evaluation payload")
+    parser.add_argument("--futureagi-self", action="store_true", help="Future AGI faithfulness of TraceProof verdicts on heldout split")
+    parser.add_argument("--generalisation", action="store_true", help="Run synthetic healthy invariance and long trace suite")
+    parser.add_argument("--benchmark", action="store_true", help="Run synthetic development benchmark")
+    parser.add_argument("--serve", action="store_true", help="Serve the judge interface locally")
+    parser.add_argument("--port", type=int, default=8765, help="Local interface port")
+    args = parser.parse_args(raw_argv)
+
+    if args.futureagi_self:
+        root = Path(__file__).resolve().parents[2]
+        result = evaluate_traceproof_itself(root / "benchmark" / "cases.jsonl", root / "benchmark" / "labels.json")
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+        return 0 if result.get("ran") else 1
+    if args.generalisation:
+        result = evaluate_generalisation()
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+        ok = result["healthy_suspicious"]["false_alarms"] == 0 and result["invariance"]["unchanged"] == result["invariance"]["total"] and result["long_traces"]["correct"] == result["long_traces"]["total"]
+        return 0 if ok else 1
+    if args.benchmark:
+        root = Path(__file__).resolve().parents[2]
+        result = run_benchmark(root / "benchmark" / "cases.jsonl", root / "benchmark" / "labels.json")
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if not result["misses"] else 1
+    if args.serve:
+        from .web import serve
+
+        serve(port=args.port)
+        return 0
+    if not args.run:
+        parser.error("run is required unless --benchmark or --serve is used")
     try:
         run = load_run(args.run)
         comparison = load_run(args.compare) if args.compare else None
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"status": "error", "reason": str(exc)}, indent=2))
         return 2
     verdict = judge(run, comparison)
     output = verdict.to_dict()
     output["source_shape"] = run.source_shape
+    output["run"] = run.to_dict()
     output["futureagi"] = futureagi_state()
     if args.payload:
         output["futureagi_payload"] = build_evaluation_payload(run, verdict)
     if args.futureagi:
         output["futureagi_local_check"] = run_local_futureagi_check(run, verdict)
+    if args.futureagi_hosted:
+        output["futureagi_hosted_check"] = run_hosted_futureagi_check(run, verdict)
     print(json.dumps(output, indent=2, sort_keys=True))
-    return 0 if verdict.status in {"clean", "failure", "uncertain"} else 1
+    return 0
 
 
 if __name__ == "__main__":
