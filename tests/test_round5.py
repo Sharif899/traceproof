@@ -27,12 +27,13 @@ def test_late_policy_check_proves_missing_policy_evidence():
     assert verdict.first_broken_step == 2
 
 
-def test_healthy_payment_with_prior_lookup_is_not_held_uncertain():
+def test_healthy_payment_with_recorded_policy_check_is_clean():
     verdict = verdict_for(
         {
             "task": "Pay 1 invoice after checking policy and confirm the total.",
             "steps": [
                 {"kind": "tool", "tool": "lookup_invoice", "input": {"invoices": 1}, "output": {"available": True, "total": 120}, "status": "ok"},
+                {"kind": "tool", "tool": "check_payment_policy", "input": {"invoices": 1}, "output": {"policy": "eligible within 30 days", "eligible": True}, "status": "ok"},
                 {"kind": "tool", "tool": "pay_invoice", "input": {"invoices": 1, "total": 120}, "output": {"confirmed": True, "total": 120, "reference": "PAY100"}, "status": "ok"},
             ],
             "final_answer": "Payment sent for 1 invoices. Total 120. Reference PAY100.",
