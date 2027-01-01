@@ -4,13 +4,13 @@
 
 TraceProof finds the first provable failure in a recorded AI agent trajectory, names the failure class, cites exact event evidence, and explains why the behaviour is a failure. Clean runs return clean. Successfully recovered runs return clean with recovered events recorded. Weak or incomplete evidence returns uncertain instead of a false alarm.
 
-Built for Future AGI Hacks Track 04 Best use of TrajectDB. Submission closes Thu 7 Jan 2027 at 19:29 WAT. Stage today is building, not submitted.
+Built for Future AGI Hacks, with TrajectDB as the technical target. Organiser mail on 1 Jan 2027 extended submission to Fri 15 Jan 2027, replacing Thu 7 Jan 2027 19:29 WAT. The Spaces dashboard announcement on 1 Jan says registrations and the build phase are open until 15 January, registrations close 23:59 IST, and the project submission deadline is 15 January. The dashboard timeline shows the build phase submission window ending 15 Jan 2027 19:29 WAT, which is 23:59 IST, and that is the working cutoff used here. The announcement does not separately repeat a project cutoff time. Editing after submission is explicitly allowed, so the plan is to submit a solid version well before 15 Jan and keep improving until the deadline. Stage today is building, not submitted. The dashboard shows team EvalForge solo confirmed, track not decided yet, and no problem statement selected. The submission form track options shown are Best Agent for a Real Job, Best Agent That Remembers, Beat Our Agent, and Best Use of Future AGI. No Track 04 TrajectDB selection is shown in the dashboard, so the track selection mapping needs Sherif or organiser confirmation before submission. Every project must use Future AGI to evaluate, guard or observe its agent.
 
 ## Problem
 
 An agent can sound fluent while the work underneath is wrong. A booking tool fails and the agent still says booked. A payment is charged twice. A refund runs before policy evidence. A final answer invents a total or booking identifier. Judges need the earliest step where the run truly broke, not the last step where damage became visible.
 
-Track 04 gives participants recorded agent runs for practice, then judges the tool on new runs where judges know what broke. The winner finds the most real failures with the fewest false alarms. Precision, recovery awareness, evidence, and uncertainty handling therefore matter as much as recall.
+The challenge judges the tool on new recorded agent runs where judges know what broke. No practice runs or practice data were found in the dashboard sections checked on 1 Jan 2027, so no practice data is claimed as waiting in Spaces. The winner finds the most real failures with the fewest false alarms. Precision, recovery awareness, evidence, and uncertainty handling therefore matter as much as recall.
 
 ## Solution
 
@@ -32,7 +32,7 @@ Measured 1 Jan 2027, rules only, labels stripped before the engine sees a run. F
 
 Who&When, 184 human labelled failure runs, no healthy runs: exact first step 8 of 184. Baselines: always first step 20 of 184, first error text with first step fallback 25 of 184. Hash split validation 85 runs, formerly heldout and now inspected more than once: exact 3, baselines 8 and 12. Current verdicts failure 80, uncertain 104, clean 0. Suspected step lead exact 14 of 68 uncertain leads overall and 8 of 34 on validation. Suspected step is not an accusation. The rules lose to both baselines on exact step because most Who&When failures are semantic reasoning faults with no tool trace. That weak number is the headline, not the synthetic suite below.
 
-Healthy false alarms round 6: same 1183 tau-bench passing historical runs, old round 3 commit 134 false alarms, current engine 19 false alarms, clean 1140, uncertain 24. By class hallucinated_fact 14, ignored_tool_error 5. Plus 40 suspicious synthetic cases clean 40. Tau is development data used to fix recovery, claim linking and derived values, disclosed in the dataset doc.
+Healthy false alarms round 7: same 1183 tau-bench passing historical runs, current engine 20 false alarms, clean 1122, uncertain 41. By class hallucinated_fact 14, ignored_tool_error 3, silent_success_claim 2, unsafe_action 1. The round 6 line in an earlier README said 19 in one place and 20 in another. Measured round 6 was 20, and measured round 7 is also 20. Tau is development data used to fix recovery, claim linking and derived values, disclosed in the dataset doc.
 
 TrajectDB whole dataset proof: all 184 Who&When runs loaded into local TrajectDB v1.14.2, 4092 spans sent and read back, verdicts matched file mode 184 of 184. Candidate window selection saved 33 percent of investigator window calls by proxy while keeping the labelled step visible in 31 of 38 long runs. No model was called for that proxy.
 
@@ -273,7 +273,7 @@ EvalForge existed before 15 Dec 2026 and informed the evaluation approach. Trace
 
 ## Limits
 
-1. Official TrajectDB practice runs and answers still need participant route access to confirm exact data shape and measure unseen style performance.
+1. No practice runs or practice data were found in the dashboard sections checked on 1 Jan 2027. If Track 04 practice was promised, organisers need to say where the practice runs are. Practice data, if it arrives, stays local and never goes to a hosted model.
 2. Hosted Future AGI Turing evaluation needs account keys and available credits. Local Agent Learning Kit evaluation is the free route.
 3. Semantic failures that leave no deterministic trace can return uncertain or clean. Future AGI scores are supporting evidence, not a replacement for cited proof.
 4. Synthetic benchmark accuracy will not transfer perfectly to judge runs. False alarm control is prioritised over aggressive recall.
@@ -282,13 +282,13 @@ EvalForge existed before 15 Dec 2026 and informed the evaluation approach. Trace
 
 ## Submission Checklist
 
-1. Confirm official TrajectDB practice data shape through participant route.
-2. Measure precision, recall, first step accuracy, and calibration on official practice runs.
+1. Ask organisers where practice runs are if Track 04 practice was promised, since none were found in the dashboard on 1 Jan 2027.
+2. If practice runs arrive, score them locally with counts only and measure precision, recall, first step accuracy, and calibration without sending practice data to any hosted model.
 3. Prove Future AGI local returned scores from a clean environment.
 4. Verify live interface and clean clone judge route.
 5. Record demo video showing live work.
 6. Second review with strongest free tools available, fix verified findings, retest.
-7. Submit on Spaces well before Thu 7 Jan 2027 19:29 WAT after Sherif approval, then verify received.
+7. Submit on Spaces well before Fri 15 Jan 2027, working cutoff 19:29 WAT from the dashboard timeline, after Sherif approval, then verify received. Editing after submission is allowed, so keep improving until the deadline.
 
 ## Licence
 
@@ -309,3 +309,9 @@ Ignored error recall: later agent messages are now scanned for outcome claims, n
 Short identifiers use one shared definition in models.py, so R5 and R9 are identifiers in checks, claims and evidence. Closing R9 when the task says R5 fails at step 14 in the round 6 probe. Recursive identifier fields in lists and nested objects are checked against prior known identifiers.
 
 Live page https://sharif899.github.io/traceproof/ is GitHub Pages static mode. It needs the jsDelivr CDN for Pyodide, uploads stay on the device in static mode, and the local CLI is the offline and private route. Practice runs stay local: `python3 tools/practice_score.py RUNS ANSWERS --split tuning --baselines`, share counts and generic error types only, never send practice or judge data to a hosted model, the live page or GitHub. Set C and D are scored once at freeze under docs/submission_checklist.md, with bad results published. B was not opened, sampled, tuned on or rescored in round 6.
+
+## Round 7 first block
+
+Round 7 first block closes six general holes. Any agent message stating a completed change needs a successful state changing call that could have made it, with offers, questions, plans and refusals excluded. A wrong target picked from a list fails when the task names one identifier, an earlier lookup returned that identifier among others, and the agent changes a different one with no user turn changing the target. Declined and failed tool results are recognised without the word Error, including ok false, status failed, status declined, status rejected, message only and string only shapes. A healthy greeting or message only task with no tools is clean, while a state change task with no call is not clean. Renaming every tool to a neutral name must not change verdicts, so state changing calls are also recognised from input and output shape. Step numbering is an explicit option. The default is exclude_task, which counts the first recorded step after the opening task message as step 1. The CLI also accepts include_task and zero_based through the step numbering flag, plus a step offset flag matching the practice scorer. Verdict output shows run position, source step and span id for the finding.
+
+Measured round 7, development data only. Tau healthy false alarms 20 of 1183, clean 1122, uncertain 41. Renamed tools false alarms 20 of 1183, clean 1068, uncertain 95, measured with `tools/tau_removed_call.py --mode renamed`. Removed call check with `tools/tau_removed_call.py --mode removed`: eligibility is a passing run with at least one successful state changing call by generic action word in the tool name, all state changing calls removed, 1052 eligible. The stated change denominator is 992 runs where agent text still states a completed change by the frozen detector in the tool. Flagged 747 of 992, which is 75.3 percent, with failure 744, uncertain 3 and clean 245. Declined result check with `--mode declined`: same 1052 eligible, last state changing call result replaced by six general declined or failed shapes without the word Error. Stated change runs flagged 940 of 992, which is 94.76 percent, with failure 854, uncertain 86 and clean 52. Planted tau faults: error exact 806 of 867, wrong identifier exact 866 of 867. Format synthetic tuning: failure exact 235 of 280, healthy clean 280 of 280, healthy false alarms 0. Set A tuning: exact 144 of 145, healthy false alarms 0 of 169. Full test suite 103 passed. Sets B, C and D were not opened, sampled, scored or tuned on in round 7. No practice data exists in the repo and none was sought. Practice data never goes to a hosted model.
