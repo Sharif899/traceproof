@@ -15,5 +15,5 @@ Verified facts:
 7. Fair play: project must run from public repo, judges try unseen things, hard coded answers mean disqualification, disclose what was built before 15 Dec.
 8. One project enters one track and can also win overall, but takes one prize.
 9. Official page gives conflicting Round 1 and final dates in different sections. Submission deadline is consistent.
-10. Nigeria payout route is not named on official page. Organiser contact verified on official Geek Room contact pages as team@geekroom.co.in. Payout question sent 1 Jan 2027 from Sherif main Gmail.
+10. Nigeria payout route is not named on official page. Nigeria payout route needs organiser confirmation in writing.
 11. Participant practice runs, exact TrajectDB data shape, and submission form fields were not publicly linked on the official page text checked today. They likely sit behind participant dashboard sign in.

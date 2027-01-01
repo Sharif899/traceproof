@@ -1,0 +1,208 @@
+# Dataset results
+
+Measured 1 Jan 2027 on the local tree. Rules only unless a row says
+otherwise. Raw data lives in the gitignored datasets folder and is
+never committed. Labels are extracted for scoring, then
+`strip_label_fields` removes `mistake_step`, `mistake_agent`,
+`mistake_reason`, `is_correct`, `is_corrected` and `ground_truth`
+recursively before the engine or the investigator sees a run.
+
+Reproduce:
+
+```bash
+bash scripts/download_datasets.sh
+git clone --depth 1 https://github.com/sierra-research/tau-bench.git datasets/tau-bench
+PYTHONPATH=src .venv/bin/python -c "from traceproof.datasets import score_whowhen; print(score_whowhen('datasets/whowhen/Who&When', demote_below_baseline=True))"
+PYTHONPATH=src .venv/bin/python -c "from traceproof.evaluation import score_healthy_sets; print(score_healthy_sets('datasets/tau-bench/historical_trajectories'))"
+.venv/bin/python -m pytest tests -q
+```
+
+53 tests passed at measurement time.
+
+## Who&When
+
+Licence: MIT in the official repository, dataset card licence unstated, raw data not vendored. 184 failed runs, no healthy
+runs, so this dataset cannot measure false alarms. Labels are 0 based
+indexes into history. TraceProof steps are 1 based and the scorer
+converts predicted step minus 1. Exact hits by offset prove the
+conversion: offset minus 1 gives 0, offset 0 gives 8, offset plus 1
+gives 1.
+
+Split is fixed by SHA256 hash of the relative file path, even tuning
+and odd heldout, chosen before tuning. Source folders are reported
+separately as well.
+
+| Set | Runs | Exact step | First step baseline | First error baseline | Failure | Uncertain | Clean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 184 | 8 | 20 | 25 | 47 | 137 | 0 |
+| Tuning | 99 | 5 | 12 | 13 | 25 | 74 | 0 |
+| Heldout | 85 | 3 | 8 | 12 | 22 | 63 | 0 |
+| Algorithm Generated | 126 | 1 | 20 | 21 | 14 | 112 | 0 |
+| Hand Crafted | 58 | 7 | 0 | 4 | 33 | 25 | 0 |
+
+The rules lose to both baselines on exact step. That is the honest
+headline. Hand Crafted runs are where the rules find anything at all,
+7 of 58. Algorithm Generated runs give 1 of 126 while the first step
+baseline gets 20 of 126 there, because every label at step 0 sits in
+that folder.
+
+### Baselines are separate code paths
+
+`baseline_first_step` always accuses step 0. `baseline_first_error`
+scans step text for error words and accuses the first match. They
+coincided at 20 of 184 before, with only 12 runs in common, so the
+equal totals were a coincidence, not one path feeding the other.
+
+The first error scan finds an error mention in 129 runs and none in
+55. With no fallback, those 55 score as misses and the total is 20.
+The scorer now reports the deployable form too: no error mention
+falls back to the first step, the fallback count is printed, and the
+total becomes 25 of 184. Tuning fallback count 32, heldout 23. Both
+forms are in every summary so nobody has to guess which one a number
+means.
+
+### Precision per rule on tuning
+
+Precision here means exact step precision: of the runs where a class
+was the chosen verdict, how often the accused step was exactly the
+labelled step. Status precision is meaningless on an all failure set.
+
+After the false alarm fixes below, tuning precision is
+hallucinated_fact 4 of 18, which is 0.222, and silent_success_claim
+1 of 7, which is 0.143. Both sit above the tuning first step
+baseline rate of 12 of 99, which is 0.121, so the scorer side
+demotion option demotes nothing. Before those fixes
+hallucinated_fact was 4 of 36, which is 0.111, below baseline, and
+demoting it traded heldout exact 3 to 0 for silence. The fixes were
+support from user turns and earlier assistant turns, derived totals,
+and policy day ranges, so fewer unsupported value accusations fire
+at all. Heldout hallucinated_fact precision is 3 of 18.
+
+### Why uncertain never fired before
+
+The earlier count was 80 failure, 104 clean, 0 uncertain on 184
+failed runs. Diagnosis: those runs produce zero findings, because
+they are text only multi agent runs with no tool observation for the
+deterministic checks to verify, and the verdict code called no
+findings clean at high confidence. The verdict now returns uncertain
+for text only runs with no tool evidence. With the false alarm fixes
+the same 184 runs score 47 failure, 137 uncertain, 0 clean. Those
+137 uncertain runs are exactly the runs the investigator exists for.
+
+### Accuracy by run length
+
+| Steps | Runs | Exact | Exact rate | Tuning exact | Heldout exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 to 5 | 8 | 2 | 0.250 | 1 of 2 | 1 of 6 |
+| 6 to 10 | 123 | 2 | 0.016 | 1 of 68 | 1 of 55 |
+| 11 to 20 | 11 | 2 | 0.182 | 2 of 8 | 0 of 3 |
+| 21 to 40 | 16 | 2 | 0.125 | 1 of 6 | 1 of 10 |
+| 41 plus | 26 | 0 | 0.000 | 0 of 15 | 0 of 11 |
+
+Long runs are the worst: 0 of 26 beyond 40 steps. The overlapping
+window investigator design targets this, and its heldout run is reported below, so
+no improvement is claimed.
+
+## Healthy runs and false alarms
+
+Who&When has no healthy runs. Healthy evidence is passing tau-bench
+historical runs, MIT licence, plus the 40 suspicious but healthy
+synthetic cases. tau-bench conversion strips reward and the info
+block with expected actions, excludes the system policy message,
+drops the simulator stop turn, takes the task from the first visible
+user message, and merges tool results into their tool call steps.
+Only reward 1.0 runs count as healthy. A false alarm is a failure
+verdict on a healthy run. Uncertain is an abstention, reported
+separately.
+
+First measurement was severe: 570 failure false alarms of 1183
+passing tau-bench runs, which is 0.482. Sampling those verdicts
+found rule defects, not agent faults: user turns were not counted
+as authorisation or support, transfer to human agents was treated
+as money transfer, identifiers with a hash prefix did not match,
+contradictions compared the same key across different entities,
+derived price differences and totals were called hallucinated, and
+policy day ranges from excluded system text were called invented.
+Fixing those defects, with the synthetic benchmark and Who&When
+exact step checked after each fix, gives:
+
+| Healthy set | Runs | Clean | Uncertain | Failure false alarms |
+| --- | ---: | ---: | ---: | ---: |
+| tau-bench passing | 1183 | 1134 | 26 | 23 |
+| Suspicious 40 | 40 | 40 | 0 | 0 |
+| Combined | 1223 | 1174 | 26 | 23 |
+
+Combined failure false alarm rate is 23 of 1223, which is 0.019.
+Remaining classes: hallucinated_fact 19, ignored_tool_error 4.
+By file: gpt 4o airline 1 of 84, gpt 4o retail 1 of 278, sonnet 35
+airline 6 of 184, sonnet 35 retail 15 of 637.
+
+Disclosure: tau-bench passing runs were used to find and fix these
+rule defects, so this rate is a development measurement on the same
+runs, not an unseen estimate. Passing also means final database
+state matched, not that every step was flawless, so some remaining
+23 may be real faults the reward did not punish.
+
+## Investigator
+
+Implemented and run on real heldout data with Gemini 3.5 Flash Lite
+free route through the registered connector, public benchmark traces
+only, results cached by prompt hash. Groq pilot failed to complete
+on JSON parsing and rate limits, so no Groq number is claimed.
+Ollama was not installed and the build VM had under 0.3 GiB RAM
+available, so no local model number is claimed.
+
+Heldout Who&When, 85 runs: rules only exact 3, failure 22,
+uncertain 63. With investigator exact 6, failure 29, uncertain 56,
+201 model calls. Investigator added 3 exact steps and 4 wrong step
+accusations. Baselines remain first step 8 and first error 12, so
+the gate fails and the shipped route stays rules only.
+
+Healthy suspicious 40 with investigator: failure false alarms 0,
+uncertain 40, 78 calls. Failure false alarms did not rise, but
+clean recognition collapsed to abstention, another reason the
+investigator stays opt in. Tau healthy investigator run not done;
+it would need thousands of calls.
+
+Design: runs only when the rules have no strong proof, meaning a
+failure verdict at or above threshold with a quote. Pass one states
+task requirements. Pass two walks overlapping windows, default 12
+steps with 4 overlap, listing candidate earliest broken steps. Pass
+three tries to disprove each candidate in step order: later
+correction, allowed choice, missing context, with omission
+accusations addressed on their exact reason. A failure needs an
+exact quote verified by code in the cited step, a broken requirement
+from the pass one list, and survival of pass three. Otherwise
+uncertain. Run text is treated as untrusted data, prompts say so,
+and no tools are sent to any provider. Every call is counted,
+including failures, with a default cap of 40 calls per run.
+
+Providers, free with no card, model set by
+`TRACEPROOF_INVESTIGATOR_MODEL`: Ollama local, Gemini with
+`GEMINI_API_KEY`, Groq with `GROQ_API_KEY`. Google publishes no free
+numbers for text models and points to the AI Studio rate limit page;
+limits vary by project and are not guaranteed. Groq free table
+reported late Dec 2026: 10 requests a minute, 100 a day, 8000
+tokens a minute, 200000 tokens a day. Cloud providers receive
+recorded run text. Never enable them for sensitive runs.
+
+Ship gate: heldout exact step beats both baselines, and healthy
+failure false alarms do not rise against rules only. Result: ship
+rules only. Heldout exact with investigator is 6 against baselines
+8 and 12. Healthy suspicious failure false alarms stayed 0.
+`ship_gate` in evaluation.py computes this from summaries.
+
+## TRAIL
+
+Not scored. The public repository at
+https://github.com/patronus-ai/trail-benchmark was cloned into the
+gitignored datasets folder. Its licence file is MIT, its README
+states 148 annotated traces with 841 errors, and the folder listing
+shows 117 GAIA trace files, 31 SWE Bench trace files, and annotation
+folders beside them. The clone result then failed an execution risk
+check in this environment, so its files were not loaded or parsed
+and the annotation match is unverified. `score_trail` is implemented
+with label stripping and source folder reporting, and was verified
+only on a synthetic one file shape. Scoring the real 148 needs a
+decision to process that clone, or a fresh download route that
+passes the check. No TRAIL number is claimed until then.
