@@ -7,6 +7,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+# One shared short identifier definition: R5 and R9 are identifiers.
+IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d+[A-Z0-9_-]*\b")
 SECRET_KEY_RE = re.compile(
     r"(api[_-]?key|secret|token|password|passwd|authorization|cookie|private[_-]?key|credential|session)",
     re.IGNORECASE,

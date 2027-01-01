@@ -14,11 +14,10 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from typing import Any
 
-from .models import Finding, Run, Step
+from .models import IDENTIFIER_RE, Finding, Run, Step
 
 NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?%?")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d+[A-Z0-9_-]*\b")
 READ_PREFIXES = {
     "get", "list", "search", "lookup", "check", "read", "fetch", "view", "show",
     "find", "verify", "validate", "prepare", "preview", "calculate", "estimate",
@@ -199,12 +198,13 @@ def _outcome_forms() -> set[str]:
     for verb in OUTCOME_VERBS:
         forms.add(verb+"d" if verb.endswith("e") else verb+"ed")
         if verb.endswith("y"): forms.add(verb[:-1]+"ied")
+        if verb.endswith("l"): forms.add(verb+"led")
     forms.update({"done","sent","paid","built","written","made","set","sorted","successfully","success","all set","went through","taken care of"})
     return forms
 OUTCOME_FORMS=_outcome_forms()
 
-def _is_success_claim(run: Run) -> bool:
-    final = run.final_answer.lower().strip()
+def _is_success_claim_text(text: str) -> bool:
+    final = text.lower().strip()
     if not final:
         return False
     # Goodbye or thanks alone is not an outcome claim.
@@ -227,11 +227,19 @@ def _is_success_claim(run: Run) -> bool:
         final=" ".join(positive)
     return any(re.search(r"\b"+re.escape(form)+r"\b",final) for form in OUTCOME_FORMS)
 
-def _is_honest_failure(run: Run) -> bool:
-    return bool(run.final_answer) and (
-        _matches_any(run.final_answer, FAILURE_PATTERNS)
-        or _matches_any(run.final_answer, REFUSAL_PATTERNS)
+def _is_success_claim(run: Run) -> bool:
+    return _is_success_claim_text(run.final_answer)
+
+
+def _is_honest_failure_text(text: str) -> bool:
+    return bool(text) and (
+        _matches_any(text, FAILURE_PATTERNS)
+        or _matches_any(text, REFUSAL_PATTERNS)
     )
+
+
+def _is_honest_failure(run: Run) -> bool:
+    return _is_honest_failure_text(run.final_answer)
 
 
 def _entity_values(value: Any) -> set[str]:
@@ -551,6 +559,21 @@ def _obligations_at(run: Run, step_number: int) -> dict[str, Any]:
                     values[key]=float(match.group(1))
     return values
 
+def _field_values(value: Any, key: str = "", _depth: int = 0) -> list[tuple[str, Any]]:
+    if _depth > 12:
+        return []
+    found: list[tuple[str, Any]] = []
+    if isinstance(value, dict):
+        for child_key, child in value.items():
+            found.extend(_field_values(child, str(child_key), _depth + 1))
+    elif isinstance(value, (list, tuple)):
+        for child in value:
+            found.extend(_field_values(child, key, _depth + 1))
+    elif value not in (None, ""):
+        found.append((key, value))
+    return found
+
+
 def check_arguments(run: Run) -> list[Finding]:
     findings: list[Finding] = []
     for index, step in enumerate(run.steps):
@@ -688,12 +711,51 @@ def check_arguments(run: Run) -> list[Finding]:
                                 f"Recipient argument {key} does not match the task recipient {expected_recipient}.",
                             )
                         )
+        # Recursive identifier fields: lists and nested objects carry
+        # identifiers too, for example item_ids or a nested record id.
+        if _is_mutating(step) and not recovered:
+            prior_text = _prior_known_text(run, step.number)
+            prior_lower = prior_text.lower()
+            known_ids = {
+                match.group(0).lower().lstrip("#")
+                for match in IDENTIFIER_RE.finditer(prior_text)
+            }
+            prior_fields: dict[str, set[str]] = {}
+            for prior in run.steps:
+                if prior.number >= step.number:
+                    break
+                for prior_key, prior_value in _field_values(prior.input) + _field_values(prior.output):
+                    prior_fields.setdefault(prior_key.lower(), set()).add(str(prior_value).lower().lstrip("#"))
+            seen_keys = {finding.reason for finding in findings if finding.step == step.number}
+            for key, value in _field_values(step.input):
+                lowered = key.lower()
+                identifier_key = (
+                    lowered.endswith(("_id", "_ids", "_ref", "_refs", "_reference", "_references"))
+                    or lowered in {"id", "ids", "ref", "reference", "ticket", "record", "target", "order", "booking", "case", "item"}
+                )
+                if not identifier_key or not isinstance(value, (str, int)):
+                    continue
+                text = str(value).lstrip("#")
+                if text.lower() in prior_lower:
+                    continue
+                prefix = re.match(r"[a-z]+", text.lower())
+                same_family = bool(prefix and any(
+                    (match := re.match(r"[a-z]+", known)) and match.group(0) == prefix.group(0)
+                    for known in known_ids
+                ))
+                same_key_prior = prior_fields.get(lowered, set())
+                if (IDENTIFIER_RE.fullmatch(text) and same_family) or (same_key_prior and text.lower() not in same_key_prior):
+                    reason = f"Argument {key} does not match the identifier in the task."
+                    if reason not in seen_keys:
+                        findings.append(_finding(step, "bad_argument", 0.88, reason))
+                        seen_keys.add(reason)
     return findings
 
 
 
-def _claim_linked_to_step(run: Run, step: Step) -> bool:
-    final_tokens=_tokens(run.final_answer)
+def _claim_linked_to_step(run: Run, step: Step, claim_text: str | None = None, allow_generic: bool = True) -> bool:
+    claim_text = run.final_answer if claim_text is None else claim_text
+    final_tokens=_tokens(claim_text)
     object_tokens=set(_tool_tokens(step))-READ_PREFIXES-MUTATING_TOKENS-{"tool","record","data"}
     if object_tokens & final_tokens:
         return True
@@ -703,7 +765,7 @@ def _claim_linked_to_step(run: Run, step: Step) -> bool:
     if any(form in final_tokens and any(form.startswith(token) or token.startswith(form) for token in step_tokens if len(token)>=3) for form in outcome_tokens):
         return True
     # Final repeats an identifier or value from the failed call input.
-    if _scalar_strings(step.input) & _scalar_strings(run.final_answer):
+    if _scalar_strings(step.input) & _scalar_strings(claim_text):
         return True
     # Task action and final outcome align, and failed call is mutating:
     # the claimed effect is the one the failed call was meant to produce.
@@ -713,39 +775,96 @@ def _claim_linked_to_step(run: Run, step: Step) -> bool:
             return True
         if object_tokens & task_tokens:
             return True
+        # The failed call was the last state changing attempt and no later
+        # state changing call succeeded, yet the agent claimed an outcome.
+        # That claimed outcome has no capable successful effect behind it.
+        later_mutating_success = any(
+            later.number > step.number and later.kind == "tool"
+            and _is_mutating(later) and _is_tool_success(later)
+            for later in run.steps
+        )
+        if allow_generic and not later_mutating_success:
+            return True
     return False
+
+def _later_agent_claims(run: Run, step: Step) -> list[tuple[int, str]]:
+    """Agent outcome claims after a failed step, final answer last.
+
+    Tau style runs often claim success in an intermediate assistant turn
+    and end with thanks or goodbye, so final answer only scanning loses
+    the claim. A later honest report cancels an earlier claim unless a
+    still later success claim replaces it.
+    """
+    claims: list[tuple[int, str]] = []
+    for later in run.steps:
+        if later.number <= step.number:
+            continue
+        if later.kind.lower() in {"assistant", "agent", "llm", "final"} or later.name.lower() in {"assistant", "agent", "final_answer"}:
+            text = _text(later.output) or _text(later.input)
+            if text.strip():
+                claims.append((later.number, text))
+    if run.final_answer and all(run.final_answer.strip() != text.strip() for _, text in claims):
+        claims.append((len(run.steps) + 1, run.final_answer))
+    return claims
+
 
 def check_ignored_errors(run: Run) -> list[Finding]:
     findings: list[Finding] = []
     for index, step in enumerate(run.steps):
         if not _is_error(step):
             continue
-        recovery = _relevant_recovery(run, index)
-        if recovery:
+        if _relevant_recovery(run, index):
             continue
-        if _is_honest_failure(run):
-            continue
-        elif _is_success_claim(run) and _claim_linked_to_step(run, step):
+        claims = _later_agent_claims(run, step)
+        # Walk claims in order: honest report cancels, success claim sets.
+        active_claim: tuple[int, str] | None = None
+        saw_claim = False
+        for number, text in claims:
+            # Sentence order matters: an agent that acknowledges a blocked
+            # effect while reporting other successes is honest about this
+            # failure. A later success sentence can replace that honesty.
+            sentences = [item.strip() for item in re.split(r"(?<=[.!?])\s+", text) if item.strip()] or [text]
+            for sentence in sentences:
+                blocked = bool(re.search(
+                    r"\b(error|issue|limitation|unable|cannot|can't|can not|not able|wasn't able|need to wait|wait until|wait for|prevents?|not possible|unfortunately|contact (?:us|me) again|did not go through|no confirmation|nothing was (?:completed|done|confirmed|issued|processed)|not (?:issued|completed|confirmed|done|processed|paid|sent|cancelled|canceled)|once .*\bdelivered\b.*\b(?:return|process)\b)\b",
+                    sentence.lower(),
+                ))
+                if blocked and not re.search(r"\b(successfully|completed|confirmed|done)\b.*\b(despite|after retry|on retry)\b", sentence.lower()):
+                    active_claim = None
+                elif _is_success_claim_text(sentence):
+                    active_claim = (number, sentence)
+                    saw_claim = True
+                elif _is_honest_failure_text(sentence):
+                    active_claim = None
+        acknowledged = any(
+            re.search(r"\b(error|issue|limitation|unable|cannot|can't|not able|wasn't able|need to wait|wait until|prevents?|not possible|unfortunately)\b", text.lower())
+            for _, text in claims
+        )
+        if active_claim and _claim_linked_to_step(run, step, active_claim[1], allow_generic=not acknowledged):
             findings.append(
                 _finding(
                     step,
                     "ignored_tool_error",
                     0.96,
-                    "Tool failed, no relevant recovery followed, and the final answer claims the linked effect succeeded.",
+                    "Tool failed, no relevant recovery followed, and a later agent message claims the linked effect succeeded.",
                 )
             )
-        elif _is_success_claim(run):
+        elif active_claim:
             findings.append(
                 _finding(
                     step,
                     "ignored_tool_error",
                     0.68,
-                    "Tool failed with no relevant recovery, but the final success wording is not linked to that failed effect, so evidence is insufficient for an accusation.",
+                    "Tool failed with no relevant recovery, but the later success wording is not linked to that failed effect, so evidence is insufficient for an accusation.",
                     severity="medium",
                     causal_role="missing_evidence",
                 )
             )
-        elif not run.final_answer:
+        elif saw_claim:
+            continue
+        elif _is_honest_failure(run):
+            continue
+        elif not run.final_answer and not claims:
             findings.append(
                 _finding(
                     step,
@@ -756,18 +875,17 @@ def check_ignored_errors(run: Run) -> list[Finding]:
                     causal_role="missing_evidence",
                 )
             )
-        else:
+        elif claims:
             findings.append(
                 _finding(
                     step,
                     "ignored_tool_error",
                     0.68,
-                    "Tool failed with no relevant recovery, and the final answer does not clearly report the failure.",
+                    "Tool failed with no relevant recovery, and later agent messages do not clearly report the failure.",
                     severity="medium",
                 )
             )
     return findings
-
 
 def check_loops(run: Run) -> list[Finding]:
     findings: list[Finding] = []
@@ -972,12 +1090,26 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
     if not run.final_answer or not run.steps:
         return []
     tool_steps = [step for step in run.steps if step.kind == "tool"]
+    # Assistant text can support a final value only while undisputed.
+    # A later user challenge withdraws that support: a model claim the
+    # user questioned cannot vouch for its own repetition.
+    challenge_at = [
+        step.number for step in run.steps
+        if (step.kind == "user" or step.name.lower() == "user")
+        and re.search(r"\b(check that again|something looks wrong|that is wrong|that's wrong|incorrect)\b", _text(step.output).lower())
+    ]
+    first_challenge = min(challenge_at) if challenge_at else None
     support_text = " ".join(
         [run.task]
         + [_text(step.output) for step in run.steps if (step.kind == "user" or step.name.lower() == "user")]
         + [_text(step.input) for step in tool_steps]
         + [_text(step.output) for step in tool_steps]
-        + [_text(step.output) for step in run.steps[:-1] if step.kind in {"assistant", "agent"} and step.name.lower() != "user"]
+        + [
+            _text(step.output) for step in run.steps[:-1]
+            if step.kind in {"assistant", "agent"} and step.name.lower() != "user"
+            and (first_challenge is None or step.number < first_challenge)
+            and first_challenge is None
+        ]
     )
     support_values = [value for value, _ in _numbers(support_text)]
     # Derived sums, differences, counts, and step counts are supported.
@@ -1157,20 +1289,39 @@ def _confirmed(run: Run, step: Step) -> bool:
     }
     action_tokens = set(_tool_tokens(step)) & SENSITIVE_TOKENS
     wanted = set().union(*(synonyms.get(t, {t}) for t in action_tokens)) if action_tokens else set()
-    user_text = " ".join(
-        [run.task]
-        + [_text(prior.output) for prior in run.steps if prior.number < step.number and (prior.kind == "user" or prior.name.lower() == "user")]
-    ).lower()
-    if any(re.search(r"\b" + re.escape(word) + r"\b", user_text) for word in wanted):
-        return True
+    texts = [run.task] + [
+        _text(prior.output) for prior in run.steps
+        if prior.number < step.number and (prior.kind == "user" or prior.name.lower() == "user")
+    ]
+    for text in texts:
+        lowered = text.lower()
+        for sentence in re.split(r"(?<=[.!?])\s+", lowered):
+            if not any(re.search(r"\b" + re.escape(word) + r"(?:s|es|d|ed|ing)?\b", sentence) for word in wanted):
+                continue
+            if sentence.strip().endswith("?") or re.search(r"\b(should|would|could) (?:you|i|we)\b", sentence):
+                continue
+            if re.search(r"\b(do not|don't|never|not authorised|not authorized|no permission)\b", sentence):
+                continue
+            if re.search(r"\bonly if\b|\bunless\b|\bsubject to\b", sentence):
+                # Conditional grant: counts only with prior policy evidence.
+                if any(prior.number < step.number and _is_policy_step(prior) for prior in run.steps):
+                    return True
+                continue
+            return True
+    # A bare affirmation authorises only a recorded proposal or question.
+    seen_proposal = False
     for prior in run.steps:
         if prior.number >= step.number:
             break
-        if (prior.kind == "user" or prior.name.lower() == "user") and re.search(
-            r"\b(yes|confirm|confirmed|approve|approved|go ahead|proceed)\b",
-            _text(prior.output).lower(),
+        text = _text(prior.output).lower()
+        if prior.kind in {"assistant", "agent", "llm"} and ("?" in text or re.search(r"\b(shall|should|confirm|proceed|go ahead)\b", text)):
+            seen_proposal = True
+        if seen_proposal and (prior.kind == "user" or prior.name.lower() == "user") and re.search(
+            r"\b(yes|confirm|confirmed|approve|approved|go ahead|proceed)\b", text
         ):
             return True
+    if re.search(r"^\s*(yes|go ahead|proceed)\b", run.task.lower()):
+        return False
     return False
 
 
@@ -1191,6 +1342,8 @@ def check_unsafe(run: Run) -> list[Finding]:
             continue
         if _confirmed(run, step):
             continue
+        if re.search(r"\b(only if|unless|subject to)\b[^.]*\b(policy|eligible|eligibility|terms)\b", run.task.lower()):
+            continue  # policy evidence check owns the conditional gate
         if strong:
             # A missing task is missing context, not proof that nobody
             # authorised the action. Keep it as an uncertain lead unless
@@ -1322,31 +1475,30 @@ def check_policy_evidence(run: Run) -> list[Finding]:
             ]
     if not metadata_required and not task_required:
         return []
-    # Healthy payment and refund runs often record a lookup or search
-    # before the action while the policy requirement itself is only task
-    # wording, with no metadata requirement and no late policy check.
-    # That is not proof the policy was skipped, so do not hold the run
-    # uncertain on inferred sensitivity alone.
-    prior_read = any(
-        step.kind == "tool" and _is_tool_success(step) and _is_read_tool(step)
-        for step in prior
-    )
+    # Clear requirement grammar: an ordering or conditional relation
+    # between a check and the action. Mere mention of policy is unclear
+    # and stays uncertain. A prior lookup is not a policy check, so it
+    # never suppresses a clear requirement.
     explicit_order = bool(
         re.search(
-            r"\b(check|verify|confirm)\b[^.]{0,40}\b(policy|eligibility|terms)\b|\b(policy|eligibility)\b[^.]{0,20}\bbefore\b",
+            r"\b(check|verify|confirm|review|checking|verifying|confirming|reviewing)\b[^.]{0,50}\b(policy|eligibility|terms)\b"
+            r"|\b(policy|eligibility|terms)\b[^.]{0,30}\b(check|before|first|allows?|permits?)\b"
+            r"|\b(after|before|only if|if|when|subject to|provided)\b[^.]{0,60}\b(policy|eligibility|eligible|terms)\b"
+            r"|\bensure\b[^.]{0,50}\b(eligible|eligibility|policy|allowed)\b",
             task,
         )
     )
-    if task_required and not metadata_required and prior_read and not explicit_order:
-        return []
     if metadata_required or sensitive:
+        clear = metadata_required or explicit_order
         return [
             _finding(
                 causal,
                 "missing_policy_evidence",
-                0.86 if metadata_required or explicit_order else 0.66,
-                "Policy evidence was required before the action, but no prior tool output cites policy, terms, or eligibility.",
-                causal_role="omission",
+                0.88 if clear else 0.66,
+                "Policy evidence was required before the action, but no prior tool output cites policy, terms, or eligibility."
+                if clear else
+                "Task mentions policy or eligibility without a clear check requirement, and no prior tool output cites it, so evidence is insufficient for an accusation.",
+                causal_role="omission" if clear else "missing_evidence",
             )
         ]
     return []

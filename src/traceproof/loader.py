@@ -552,6 +552,10 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
                 ):
                     final_answer = _as_text(step.output)
                     break
+    # Numbering convention: the initial user task event is context, not a
+    # numbered trajectory step. Later user turns keep their numbers.
+    if steps and task and steps[0].kind == "user" and _as_text(steps[0].output).strip() == task.strip():
+        steps = _order_and_number(list(steps[1:]))
     return Run(
         run_id=str(_first(container, ("run_id", "trace_id", "id", "trajectory_id"), "run")),
         task=task,

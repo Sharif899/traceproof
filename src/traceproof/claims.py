@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 
-IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d+[A-Z0-9_-]*\b")
+from .models import IDENTIFIER_RE
 NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?%?")
 NEGATION_RE = re.compile(r"\b(not|never|no|unable|could not|couldn't|failed|failure|denied|rejected|uncompleted|unsuccessful)\b", re.I)
 OUTCOME_RE = re.compile(

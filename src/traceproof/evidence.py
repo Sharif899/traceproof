@@ -18,9 +18,8 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .claims import extract_claims
-from .models import Run
+from .models import IDENTIFIER_RE, Run
 
-IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d{2,}[A-Z0-9_-]*\b")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?")
 
