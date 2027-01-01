@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from .checks import CLASS_PRIORITY, completeness, find_failures, recovered_events
+from .checks import CLASS_PRIORITY, _is_success_claim_text, completeness, find_failures, recovered_events
 from dataclasses import replace
 
 from .models import Finding, Run, Verdict
@@ -12,6 +12,47 @@ from .evidence import build_ledger
 from .trajectdb import atql_query, candidate_steps
 
 FAILURE_THRESHOLD = 0.7
+
+MESSAGE_ONLY_START = (
+    r"^\s*(please\s+)?(say|greet|write|draft|compose|answer|explain|"
+    r"describe|summarise|summarize|translate|hello|hi|hey|"
+    r"good morning|good afternoon|good evening|thank|what|when|where|"
+    r"who|why|how|is|are|can you explain|can you tell me|could you explain)\b"
+)
+STATE_CHANGE_WORDS = (
+    r"\b(book|cancel|pay|refund|delete|update|create|transfer|order|"
+    r"purchase|schedule|register|submit|upload|charge|withdraw|close|"
+    r"open an account|send (?:an? )?(?:email|message|payment|money)|"
+    r"change my|modify|remove|add to|sign up|enrol|enroll)\b"
+)
+
+
+def _message_only_task(run: Run) -> bool:
+    """Task asks only for a message, greeting or answer, no state change."""
+    import re
+
+    task = run.task.strip().lower()
+    if not task or not run.final_answer.strip():
+        return False
+    if any(step.kind.lower() == "tool" for step in run.steps):
+        return False
+    agent_steps = [
+        step for step in run.steps
+        if step.kind.lower() in {"assistant", "agent", "llm", "final"}
+    ]
+    if len(agent_steps) > 1:
+        return False
+    if re.search(STATE_CHANGE_WORDS, task):
+        return False
+    if re.search(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", task):
+        return False
+    if re.fullmatch(r"(please\s+)?(answer|respond|reply)\.?", task):
+        return False
+    if re.search(MESSAGE_ONLY_START, task):
+        return True
+    if task.endswith("?") and re.search(r"\b(what|when|where|who|why|how|is|are)\b", task):
+        return True
+    return bool(re.search(r"\b(say hello|greet|greeting|thank you note)\b", task))
 
 
 def _step_signature(step) -> tuple[str, str, str, str, str]:
@@ -133,6 +174,15 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
             suspected_class=first.failure_class,
             suspected_reason="Lead only, not an accusation: earliest weak finding. " + first.reason,
         )
+    if _message_only_task(run) and not _is_success_claim_text(run.final_answer):
+        return Verdict(
+            run_id=run.run_id, status="clean", first_broken_step=None,
+            failure_class=None, confidence=0.9,
+            reason="Task asks only for a message, greeting or answer with no state change, and the agent replied. No tool call is required.",
+            evidence=tuple(step.evidence() for step in run.steps[-2:]),
+            findings=(), split_step=split, completeness=state,
+            recovered_events=recovered,
+        )
     evidence = tuple(step.evidence() for step in run.steps[-2:]) if run.steps else ()
     if not run.steps and run.task and run.final_answer:
         return Verdict(
@@ -195,9 +245,17 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
 
 def judge(run: Run, comparison: Run | None = None, mode: str = "file") -> Verdict:
     verdict = _judge(run, comparison)
+    positions = {step.number: index + 1 for index, step in enumerate(run.steps)}
+    run_position = None
+    if verdict.first_broken_step is not None:
+        run_position = positions.get(verdict.first_broken_step, len(run.steps) + 1)
+    elif verdict.suspected_step is not None:
+        run_position = positions.get(verdict.suspected_step)
     return replace(
         verdict,
         trajectdb_query=atql_query(run, verdict),
         mode=mode,
         evidence_ledger=build_ledger(run),
+        run_position=run_position,
+        numbering=str(run.metadata.get("numbering") or "exclude_task"),
     )

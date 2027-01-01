@@ -163,6 +163,7 @@ class Finding:
     suspected_class: str | None = None
     suspected_reason: str = ""
     evidence_ledger: dict[str, Any] = field(default_factory=dict)
+    run_position: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -197,6 +198,8 @@ class Verdict:
     suspected_class: str | None = None
     suspected_reason: str = ""
     evidence_ledger: dict[str, Any] = field(default_factory=dict)
+    run_position: int | None = None
+    numbering: str = "exclude_task"
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)

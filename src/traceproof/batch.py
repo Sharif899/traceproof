@@ -22,6 +22,8 @@ FIELDS = [
     "first_broken_step",
     "source_step",
     "span_id",
+    "run_position",
+    "numbering",
     "failure_class",
     "confidence",
     "quote",
@@ -40,7 +42,7 @@ def _redact(text: str) -> str:
     return text
 
 
-def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[str, Any]:
+def batch_folder(folder: str | Path, out_dir: str | Path | None = None, numbering: str = "exclude_task") -> dict[str, Any]:
     root = Path(folder)
     if not root.is_dir():
         raise ValueError(f"Batch folder does not exist: {root}")
@@ -53,7 +55,7 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
     for path in files:
         relative = str(path.relative_to(root))
         try:
-            run = load_run(str(path))
+            run = load_run(str(path), numbering=numbering)
             if not run.steps and not run.task and not run.final_answer:
                 raise ValueError("No usable steps, task or final answer in file. Not called clean.")
             verdict = judge(run, mode="file")
@@ -65,6 +67,8 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
                     "first_broken_step": verdict.first_broken_step,
                     "source_step": verdict.source_step,
                     "span_id": verdict.span_id,
+                    "run_position": verdict.run_position,
+                    "numbering": verdict.numbering,
                     "failure_class": verdict.failure_class,
                     "confidence": verdict.confidence,
                     "quote": _redact(verdict.quote),
@@ -83,6 +87,8 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
                     "first_broken_step": None,
                     "source_step": "",
                     "span_id": "",
+                    "run_position": None,
+                    "numbering": numbering,
                     "failure_class": "load_error",
                     "confidence": 0.0,
                     "quote": "",

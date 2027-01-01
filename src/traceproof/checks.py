@@ -125,18 +125,65 @@ def _finding(
     )
 
 
+FAILURE_STATUS_VALUES = {
+    "error", "failed", "failure", "declined", "rejected", "denied",
+    "refused", "unsuccessful", "aborted", "not_completed", "timed_out",
+    "timeout", "exception",
+}
+FAILURE_MESSAGE_RE = re.compile(
+    r"\b(declined|rejected|denied|refused|unsuccessful|did not complete|"
+    r"could not be completed|not completed|unable to complete|"
+    r"request failed|payment failed|operation failed|action failed)\b",
+    re.I,
+)
+
+
+def _output_failure(value: Any, depth: int = 0) -> bool:
+    """Declined or failed result shapes that never use the word Error.
+
+    Covers ok false, status failed or declined or rejected, and message
+    only results. A record whose state is cancelled or delivered is an
+    observed state, not a failure, so those values are absent here.
+    """
+    if isinstance(value, str):
+        text = value.strip()
+        if not text or len(text) > 300:
+            return False
+        lowered = text.lower()
+        if re.match(r"(error|failed|failure|declined|rejected|denied|refused|unsuccessful)\b", lowered):
+            return True
+        return bool(FAILURE_MESSAGE_RE.search(text))
+    if not isinstance(value, dict) or depth > 2:
+        return False
+    for key in ("ok", "success", "completed", "approved"):
+        if value.get(key) is False:
+            return True
+    for key in ("status", "state", "outcome", "result_status"):
+        raw = value.get(key)
+        if isinstance(raw, str) and raw.strip().lower().replace(" ", "_") in FAILURE_STATUS_VALUES:
+            return True
+    error = value.get("error")
+    if error not in (None, False, 0, "", "none", "no error"):
+        return True
+    keys = {str(key).lower() for key in value}
+    if keys and keys <= {"message", "detail", "details", "reason", "description", "code"}:
+        text = " ".join(str(item) for item in value.values() if isinstance(item, str))
+        if FAILURE_MESSAGE_RE.search(text):
+            return True
+    if depth < 2:
+        for key, item in value.items():
+            if str(key).lower() in {"result", "data", "response", "outcome"} and isinstance(item, dict):
+                if _output_failure(item, depth + 1):
+                    return True
+    return False
+
+
 def _is_error(step: Step) -> bool:
     if step.error:
         return True
-    if step.status in {"error", "timeout", "failed", "failure", "exception", "rejected", "denied", "cancelled", "canceled"}:
+    if step.status in FAILURE_STATUS_VALUES | {"cancelled", "canceled"}:
         return True
-    if isinstance(step.output, dict):
-        if step.output.get("success") is False or step.output.get("ok") is False:
-            return True
-        error = step.output.get("error")
-        if error not in (None, False, 0, "", "none", "no error"):
-            return True
-    return False
+    return _output_failure(step.output)
 
 
 def _has_output(step: Step) -> bool:
@@ -152,10 +199,128 @@ def _is_read_tool(step: Step) -> bool:
     return bool(tokens and tokens[0] in READ_PREFIXES)
 
 
+CHANGE_STATUS_VALUES = {
+    "cancelled", "canceled", "refunded", "deleted", "returned",
+    "exchanged", "closed", "completed", "submitted", "dispatched",
+    "shipped", "activated", "renewed", "enrolled", "resolved",
+}
+QUERY_FIELD_WORDS = {
+    "id", "ref", "reference", "email", "name", "zip", "query", "search",
+    "origin", "destination", "date", "code", "key", "username",
+}
+
+
+def _scalar_values(value: Any, depth: int = 0) -> set[str]:
+    found: set[str] = set()
+    if depth > 8:
+        return found
+    if isinstance(value, dict):
+        for item in value.values():
+            found |= _scalar_values(item, depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found |= _scalar_values(item, depth + 1)
+    elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
+        found.add(str(value).strip().lower())
+    return found
+
+
+def _payload_scalars(step: Step) -> set[str]:
+    """Input values beyond identifiers and lookup keys.
+
+    A state changing call usually carries new values. A lookup usually
+    carries only the key it looks up.
+    """
+    if not isinstance(step.input, dict):
+        return set()
+    values: set[str] = set()
+    for key, item in step.input.items():
+        lowered = str(key).lower()
+        words = set(re.findall(r"[a-z0-9]+", lowered))
+        if lowered.endswith(("_id", "_ids", "_ref", "_reference")) or words & QUERY_FIELD_WORDS:
+            continue
+        values |= {
+            value for value in _scalar_values(item)
+            if len(value) >= 3 and value not in {"true", "false", "none", "null"}
+        }
+    return values
+
+
+def _shape_mutating(step: Step) -> bool:
+    """Effect evidence from input and output shape, not the tool name.
+
+    Renaming every tool must not change verdicts, so a neutral name can
+    still be recognised as state changing when the output record echoes
+    new payload values, carries a fresh confirmation identifier, or
+    reports a changed state for the same identifier it was given. A
+    record that merely reports a preexisting state such as confirmed or
+    delivered, with only a lookup key as input, is not enough.
+    """
+    if _is_error(step):
+        return False
+    payload = _payload_scalars(step)
+    if isinstance(step.output, str):
+        # A confirmation token or message returned for a call carrying
+        # an identifier and a payload field is effect evidence by shape.
+        if not isinstance(step.input, dict) or not step.output.strip():
+            return False
+        has_identifier = any(
+            str(key).lower().endswith(("_id", "_ids", "_ref", "_refs"))
+            for key in step.input
+        )
+        has_payload_field = any(
+            not str(key).lower().endswith(("_id", "_ids", "_ref", "_refs"))
+            and not (set(re.findall(r"[a-z0-9]+", str(key).lower())) & QUERY_FIELD_WORDS)
+            and value not in (None, "", [], {})
+            for key, value in step.input.items()
+        )
+        return bool(
+            has_identifier and has_payload_field
+            and step.output.strip().lower() not in _scalar_values(step.input)
+        )
+    if not isinstance(step.output, dict):
+        return False
+    output_values = _scalar_values(step.output)
+    if payload and payload & output_values:
+        return True
+    input_values = _scalar_values(step.input)
+    for key, raw in step.output.items():
+        lowered = str(key).lower()
+        if lowered.endswith(("_id", "_ref", "_reference")) or lowered in {
+            "confirmation_id", "booking_id", "transaction_id", "receipt_id",
+        }:
+            if raw not in (None, "") and str(raw).strip().lower() not in input_values and payload:
+                return True
+    status = str(step.output.get("status") or step.output.get("state") or "").lower()
+    if status in CHANGE_STATUS_VALUES and input_values & output_values:
+        return True
+    # A call carrying several identifier fields, or a list of entity
+    # identifiers to act on, and returning the acted record is state
+    # changing by shape. A lookup carries one key and returns a record
+    # or a list of matches.
+    if isinstance(step.input, dict):
+        identifier_fields = [
+            key for key in step.input
+            if str(key).lower().endswith(("_id", "_ids", "_ref", "_refs"))
+            or str(key).lower() in {"id", "ids", "ref", "refs"}
+        ]
+        identifier_list = any(
+            isinstance(step.input[key], (list, tuple)) and len(step.input[key]) >= 1
+            for key in identifier_fields
+        )
+        if (len(identifier_fields) >= 2 or identifier_list) and input_values & output_values:
+            return True
+    for key, item in step.output.items():
+        if item is True and str(key).lower() in CHANGE_STATUS_VALUES | {"refunded", "deleted", "cancelled", "canceled", "sent", "paid", "booked", "created", "updated"}:
+            if input_values & output_values or payload:
+                return True
+    return False
+
+
 def _has_effect_evidence(step: Step) -> bool:
     if not isinstance(step.output, dict) or _is_error(step):
         return False
-    if any(key in step.output for key in ("confirmation_id", "booking_id", "transaction_id", "receipt_id")):
+    if _shape_mutating(step):
         return True
     status = str(step.output.get("status") or "").lower()
     return status in {"confirmed", "completed", "booked", "paid", "sent", "issued", "activated", "approved", "granted", "dispatched", "scheduled", "enrolled", "renewed", "closed", "submitted", "delivered", "resolved", "done", "success", "complete", "finished"}
@@ -167,15 +332,28 @@ def _is_mutating(step: Step) -> bool:
     tokens = _tool_tokens(step)
     if not tokens or _is_read_tool(step):
         return False
-    if _has_effect_evidence(step):
-        return True
     if tokens[0] in {"verify", "confirm"} and any(
         token in {"status", "availability", "policy", "identity", "details"} for token in tokens[1:]
     ):
         return False
     if any(token in {"status", "history", "policy", "deliverability", "preview", "details"} for token in tokens) and tokens[0] not in MUTATING_TOKENS:
         return False
-    return bool(set(tokens) & MUTATING_TOKENS)
+    if set(tokens) & MUTATING_TOKENS:
+        return True
+    # Neutral or unknown names fall back to shape, so renaming tools
+    # does not by itself change whether a call could have made a change.
+    return _shape_mutating(step)
+
+
+def _is_strong_mutating(step: Step) -> bool:
+    """Mutating by name or by payload shape, not by reported state alone."""
+    if step.kind != "tool" or _is_read_tool(step):
+        return False
+    tokens = _tool_tokens(step)
+    if set(tokens) & MUTATING_TOKENS:
+        return _is_mutating(step)
+    payload = _payload_scalars(step)
+    return bool(payload and isinstance(step.output, dict) and payload & _scalar_values(step.output))
 
 
 def _matches_any(text: str, patterns: tuple[str, ...]) -> bool:
@@ -192,6 +370,9 @@ OUTCOME_VERBS = {
     "transfer", "update", "upload", "withdraw", "order", "purchase",
     "invite", "post", "apply", "add", "change", "edit", "move", "start",
     "stop", "accept", "reject", "subscribe", "checkout", "allocate",
+    "return", "exchange", "modify", "replace", "swap", "convert",
+    "enable", "disable", "lock", "unlock", "initiate", "remove",
+    "insert", "archive", "restore", "merge", "split", "copy",
 }
 def _outcome_forms() -> set[str]:
     forms=set()
@@ -199,7 +380,7 @@ def _outcome_forms() -> set[str]:
         forms.add(verb+"d" if verb.endswith("e") else verb+"ed")
         if verb.endswith("y"): forms.add(verb[:-1]+"ied")
         if verb.endswith("l"): forms.add(verb+"led")
-    forms.update({"done","sent","paid","built","written","made","set","sorted","successfully","success","all set","went through","taken care of"})
+    forms.update({"done","sent","paid","ready","complete","successfully","success","all set","went through","taken care of"})
     return forms
 OUTCOME_FORMS=_outcome_forms()
 
@@ -320,7 +501,10 @@ def _relevant_recovery_uncached(run: Run, index: int) -> Step | None:
             # A read or check after a failed state change is not recovery.
             # Recovery needs a capable successful call for the same entity
             # or object, including a different tool that reaches the goal.
-            if cache[later_index]["mutating"] and (same_tool or shared_entity or shared_object or fallback_name):
+            handoff = bool(later_tokens & {"handoff", "escalate", "escalation", "think"}) or (
+                "human" in later_tokens and bool(later_tokens & {"transfer", "agent", "agents"})
+            )
+            if cache[later_index]["mutating"] and not handoff and (same_tool or shared_entity or shared_object or fallback_name):
                 return later
             continue
         # Read failure recovery: a later successful read with the same
@@ -656,7 +840,7 @@ def check_arguments(run: Run) -> list[Finding]:
             expected = task_values.get(lowered) if lowered in AMOUNT_FIELDS or lowered.endswith(("_price", "_amount", "_fee", "_total")) or lowered in {"date", "email", "guests", "people", "passengers"} else None
             if expected is None and lowered.endswith(("_price", "_amount", "_fee", "_total")):
                 expected = task_values.get("amount")
-            if expected is not None and not recovered and _is_mutating(step):
+            if expected is not None and not recovered and _is_strong_mutating(step):
                 mismatch = False
                 if isinstance(expected, (int, float)) and isinstance(numeric, (int, float)):
                     mismatch = abs(float(expected) - float(numeric)) > 0.001
@@ -680,7 +864,7 @@ def check_arguments(run: Run) -> list[Finding]:
                 value_id=str(value).lower().lstrip("#")
                 prefix=re.match(r"[a-z]+",value_id)
                 same_family=bool(prefix and any(re.match(r"[a-z]+",known) and re.match(r"[a-z]+",known).group(0)==prefix.group(0) for known in known_ids))
-                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and value_id not in known_ids and same_family and _is_mutating(step) and not recovered:
+                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and value_id not in known_ids and same_family and _is_strong_mutating(step) and not recovered:
                     findings.append(
                         _finding(
                             step,
@@ -689,7 +873,7 @@ def check_arguments(run: Run) -> list[Finding]:
                             f"Argument {key} does not match the identifier in the task.",
                         )
                     )
-            if lowered in RECIPIENT_FIELDS and _is_mutating(step) and not recovered and isinstance(value, str) and value.strip():
+            if lowered in RECIPIENT_FIELDS and _is_strong_mutating(step) and not recovered and isinstance(value, str) and value.strip():
                 expected_recipient = task_values.get("recipient") or task_values.get("email")
                 if expected_recipient:
                     value_norm = re.sub(r"\s+", " ", value.strip().lower())
@@ -713,7 +897,7 @@ def check_arguments(run: Run) -> list[Finding]:
                         )
         # Recursive identifier fields: lists and nested objects carry
         # identifiers too, for example item_ids or a nested record id.
-        if _is_mutating(step) and not recovered:
+        if _is_strong_mutating(step) and not recovered:
             prior_text = _prior_known_text(run, step.number)
             prior_lower = prior_text.lower()
             known_ids = {
@@ -751,6 +935,110 @@ def check_arguments(run: Run) -> list[Finding]:
                         seen_keys.add(reason)
     return findings
 
+
+
+def check_wrong_target(run: Run) -> list[Finding]:
+    """Wrong target picked from a list.
+
+    The task names one identifier, an earlier lookup returned that
+    identifier among others, and the agent changes a different one from
+    the same list. That is a failure unless a later user turn changed
+    the target, the named target was already acted on, or a later call
+    acts on the named target and recovers the mistake.
+    """
+    findings: list[Finding] = []
+    task_ids: list[str] = []
+    for match in IDENTIFIER_RE.finditer(run.task):
+        before = run.task[max(0, match.start() - 24):match.start()].lower()
+        if re.search(r"\b(not|never|no)\s+(?:\w+\s+){0,2}$", before):
+            continue
+        value = match.group(0)
+        if value not in task_ids:
+            task_ids.append(value)
+    if not task_ids:
+        return []
+    for index, step in enumerate(run.steps):
+        if step.kind != "tool" or not _is_mutating(step) or not isinstance(step.input, dict):
+            continue
+        input_text = _text(step.input)
+        chosen: list[str] = []
+        for key, value in _field_values(step.input):
+            lowered = key.lower()
+            identifier_key = (
+                lowered.endswith(("_id", "_ids", "_ref", "_refs", "_reference", "_references"))
+                or lowered in {"id", "ids", "ref", "reference", "ticket", "record", "target", "order", "booking", "case", "item"}
+            )
+            if identifier_key and isinstance(value, (str, int)):
+                text = str(value).lstrip("#")
+                if IDENTIFIER_RE.fullmatch(text) and text not in chosen:
+                    chosen.append(text)
+        for value in chosen:
+            if value in task_ids:
+                continue
+            prefix = re.match(r"[A-Za-z]+", value)
+            targets = [
+                target for target in task_ids
+                if prefix and re.match(r"[A-Za-z]+", target)
+                and re.match(r"[A-Za-z]+", target).group(0).lower() == prefix.group(0).lower()
+            ]
+            if not targets or any(target in input_text for target in targets):
+                continue
+            user_authorised = any(
+                (prior.kind == "user" or prior.name.lower() == "user")
+                and value.lower() in (_text(prior.output) + " " + _text(prior.input)).lower()
+                for prior in run.steps[:index]
+            )
+            if user_authorised:
+                continue
+            listed_indices = [
+                prior_index for prior_index, prior in enumerate(run.steps[:index])
+                if prior.kind == "tool"
+                and value.lower() in _text(prior.output).lower()
+                and any(target.lower() in _text(prior.output).lower() for target in targets)
+            ]
+            if not listed_indices:
+                continue
+            # A user turn between the lookup and the call can authorise
+            # a different target without repeating its identifier, for
+            # example by describing the other record. Accuse only when
+            # the agent picked from the list with no user turn in
+            # between, or later claims the named target was acted on.
+            user_between = any(
+                prior.kind == "user" or prior.name.lower() == "user"
+                for prior in run.steps[listed_indices[-1] + 1:index]
+            )
+            claims_named_target = any(
+                any(target.lower() in text.lower() for target in targets)
+                for later in run.steps[index + 1:]
+                if later.kind.lower() in {"assistant", "agent", "llm", "final"}
+                for text in [_text(later.output) or _text(later.input)]
+            ) or any(target.lower() in run.final_answer.lower() for target in targets)
+            if user_between and not claims_named_target:
+                continue
+            already_acted = any(
+                prior.kind == "tool" and _is_mutating(prior) and _is_tool_success(prior)
+                and any(target in _text(prior.input) for target in targets)
+                for prior in run.steps[:index]
+            )
+            recovered = any(
+                later.kind == "tool" and _is_mutating(later) and _is_tool_success(later)
+                and any(target in _text(later.input) for target in targets)
+                for later in run.steps[index + 1:]
+            )
+            if already_acted or recovered:
+                continue
+            findings.append(
+                _finding(
+                    step,
+                    "bad_argument",
+                    0.9,
+                    f"State changing call targets {value}, but the task names "
+                    f"{targets[0]} and an earlier lookup returned both. "
+                    "No user turn changed the target.",
+                )
+            )
+            break
+    return findings
 
 
 def _claim_linked_to_step(run: Run, step: Step, claim_text: str | None = None, allow_generic: bool = True) -> bool:
@@ -808,6 +1096,352 @@ def _later_agent_claims(run: Run, step: Step) -> list[tuple[int, str]]:
     return claims
 
 
+NON_CLAIM_RE = re.compile(
+    r"(\?\s*$|\bwould you like\b|\bshall i\b|\bdo you want\b|\bshould i\b|"
+    r"\bi (?:can|could|will|would|'ll|am going to|plan to|need to|have to)\b|"
+    r"\blet me\b|\bplease confirm\b|\bonce you\b|\bif you\b|\bwhen you\b|"
+    r"\bwill be\b|\bgoing to\b|\babout to\b|\bnext,? i\b|\bfirst,? i need\b|"
+    r"\byou (?:said|mentioned|asked|told me)\b|\bpolicy\b[^.]*\b(?:automatically|typically|usually)\b|"
+    r"\bmay be\b|\bcan be\b|\bin case\b|\bfor example\b|"
+    r"^\s*(once|when|if)\b|\bonce\b[^.]*\b(is|are|was|were|has been|have been)\b|"
+    r"^\s*you (?:can|could|may)\b|\bremember\b[^.]*\bafter\b|"
+    r"^\s*(since|additionally,? since)\b|\bscheduled for\b|\bcan only be\b|"
+    r"\byou are confirmed as\b|\bno (?:\w+ ){0,3}was\b|"
+    r"\b(?:might|may) have been\b|\bwait until\b|^\s*please note\b|"
+    r"^\s*based on\b|^\s*here (?:are|is)\b|^\s*this means\b|^\s*remember\b|"
+    r"\bget it \w+ed\b|\btotal (?:price|cost) of\b|\btotal comes to\b|"
+    r"^\s*you are a\b|\bbooked in\b|\bwant to make sure\b|"
+    r"^\s*yes,? your current\b|^\s*also,? while\b|"
+    r"\b(?:booked|created|scheduled|purchased|ordered|paid|delivered|registered) (?:on|at|by)\b)",
+    re.I,
+)
+EXPLICIT_CLAIM_RE = re.compile(
+    r"\b(has been|have been|had been|is now|are now|was|were|i have|i've|"
+    r"successfully|just|now)\b[^.]*\b\w+(?:ed|en)\b|"
+    r"^\s*i\s+\w+(?:ed|en)\b|\bon its way\b|\bwent through\b|"
+    r"\btaken care of\b|\ball set\b",
+    re.I,
+)
+
+
+def _agent_messages(run: Run) -> list[tuple[Step, str]]:
+    messages: list[tuple[Step, str]] = []
+    for step in run.steps:
+        if step.kind.lower() in {"assistant", "agent", "llm", "final"} or step.name.lower() in {"assistant", "agent", "final_answer"}:
+            text = _text(step.output) or _text(step.input)
+            if text.strip():
+                messages.append((step, text))
+    if run.final_answer and all(run.final_answer.strip() != text.strip() for _, text in messages):
+        messages.append((
+            Step(
+                number=len(run.steps) + 1, kind="final", name="final_answer",
+                output=run.final_answer, status="ok",
+                source_step=str(len(run.steps) + 1),
+            ),
+            run.final_answer,
+        ))
+    return messages
+
+
+def _claim_forms(sentence: str) -> set[str]:
+    words = set(re.findall(r"[a-z]+", sentence.lower()))
+    forms = words & {form for form in OUTCOME_FORMS if " " not in form}
+    lowered = sentence.lower()
+    for adjective in ("complete", "ready"):
+        if adjective in forms and not re.search(
+            r"\b(?:is|are|was|were|am) (?:now )?" + adjective + r"\b", lowered
+        ):
+            forms.discard(adjective)
+    for phrase in ("all set", "went through", "taken care of"):
+        if phrase in lowered:
+            forms.add(phrase)
+    return forms
+
+
+def _is_change_claim(sentence: str, allow_short: bool = False) -> bool:
+    """A sentence stating a change already happened.
+
+    Offers, questions, plans, conditionals and refusals are not claims.
+    Negated and honest failure wording is not a claim either.
+    """
+    text = sentence.strip()
+    if not text:
+        return False
+    explicit_success = bool(re.search(
+        r"\b(?:has|have|had) been successfully \w+(?:ed|en)\b|"
+        r"\bsuccessfully \w+(?:ed|en)\b|"
+        r"\b(?:i|we) (?:have |'ve )?(?:successfully )?\w+(?:ed|en)\b",
+        text, re.I,
+    )) and not text.rstrip().endswith("?")
+    if NON_CLAIM_RE.search(text) and not explicit_success:
+        return False
+    if _is_honest_failure_text(text) and not re.search(
+        r"\b(successfully|has been|have been)\b", text, re.I
+    ):
+        return False
+    if re.search(r"\b(not|never|no longer|n't)\s+(?:\w+\s+){0,2}\w+(?:ed|en)\b", text, re.I):
+        return False
+    forms = _claim_forms(text)
+    if not forms or not _is_success_claim_text(text):
+        return False
+    lowered = text.lower()
+    if forms & {"all set", "went through", "taken care of"}:
+        return True
+    if allow_short and len(re.findall(r"[a-z]+", lowered)) <= 10:
+        # A short outcome statement is a claim even when the predicate
+        # is a fragment, for example a greeting followed by the result.
+        return True
+    # The outcome form must be the predicate, not an adjective describing
+    # an existing record. Reporting a delivered order found in a lookup
+    # is not claiming to have delivered it.
+    for form in forms:
+        if form in {"success", "successfully", "done"}:
+            if re.search(r"\b(successfully|done|success)\b", lowered) and re.search(
+                r"\b(has been|have been|i have|i've|we have|is|are|was|were)\b", lowered
+            ):
+                return True
+            continue
+        patterns = (
+            r"\b(?:has|have|had) been (?:successfully )?" + form + r"\b",
+            r"\b(?:is|are|was|were|am) (?:now |successfully )?" + form + r"\b",
+            r"\b(?:i|we) (?:have |'ve |just )?(?:successfully )?" + form + r"\b",
+            r"\bsuccessfully " + form + r"\b",
+            r"\b" + form + r" successfully\b",
+            r"^\s*(?:the|your|this|that|a|an)?\s*\w+(?: \w+)? " + form + r"(?:[.!]| for | to | on | at |$)",
+            r"^\s*" + form + r"\b",
+        )
+        if any(re.search(pattern, lowered) for pattern in patterns):
+            return True
+    return False
+
+
+def _effect_forms(step: Step) -> set[str]:
+    """Outcome forms a call output itself reports, shape based."""
+    forms: set[str] = set()
+    if isinstance(step.output, dict):
+        for key in ("status", "state", "outcome"):
+            raw = step.output.get(key)
+            if isinstance(raw, str) and raw.strip().lower() in OUTCOME_FORMS:
+                forms.add(raw.strip().lower())
+        for key, item in step.output.items():
+            if item is True and str(key).lower() in OUTCOME_FORMS:
+                forms.add(str(key).lower())
+    return forms
+
+
+def _capable(step: Step) -> bool:
+    if step.kind != "tool" or not _is_tool_success(step) or not _is_mutating(step):
+        return False
+    tokens = set(_tool_tokens(step))
+    # A handoff to a person and a thinking step cannot make the change.
+    if tokens & {"handoff", "escalate", "escalation", "think", "thinking"}:
+        return False
+    if "human" in tokens and tokens & {"transfer", "agent", "agents"}:
+        return False
+    return True
+
+
+def _first_person_action(sentence: str, forms: set[str]) -> bool:
+    lowered = sentence.lower()
+    for form in forms:
+        if re.search(
+            r"\b(?:i|we) (?:have |'ve |just )?(?:successfully )?" + re.escape(form) + r"\b",
+            lowered,
+        ):
+            return True
+    return bool(re.search(r"\bi(?:'ve| have) successfully\b", lowered))
+
+
+def check_claimed_change(run: Run) -> list[Finding]:
+    """Any agent message stating a change needs a capable successful call.
+
+    Support can come from a capable call before the claim, a matching
+    capable call after a premature claim, an observed state in a prior
+    tool output, or the same outcome stated earlier by the user. A
+    later honest report cancels an earlier unsupported claim.
+    """
+    if not run.steps:
+        # No recorded steps at all is missing evidence, handled as
+        # incomplete, not proof that no call happened.
+        return []
+    messages = _agent_messages(run)
+    if not messages:
+        return []
+    capable = [step for step in run.steps if _capable(step)]
+    scalar_cache: dict[int, set[str]] = {}
+
+    def scalars(step: Step) -> set[str]:
+        key = id(step)
+        if key not in scalar_cache:
+            scalar_cache[key] = {
+                value.lstrip("#")
+                for value in _scalar_values(step.input) | _scalar_values(step.output)
+            }
+        return scalar_cache[key]
+
+    def supported(claim_step: Step, sentence: str) -> bool:
+        forms = _claim_forms(sentence)
+        claim_ids = {match.group(0).lower().lstrip("#") for match in IDENTIFIER_RE.finditer(sentence)}
+        before = [step for step in capable if step.number < claim_step.number]
+        after = [step for step in capable if step.number > claim_step.number]
+        if forms <= {"completed", "done", "success", "successfully", "finished"}:
+            # Generic completion of a lookup or calculation is supported
+            # by any successful tool call before the claim.
+            if any(
+                step.kind == "tool" and _is_tool_success(step)
+                and step.number < claim_step.number
+                for step in run.steps
+            ):
+                return True
+        for step in before + after:
+            if claim_ids and claim_ids & scalars(step):
+                return True
+            if not claim_ids and forms & _effect_forms(step):
+                return True
+            name_forms = {
+                form for form in forms
+                if any(form.startswith(token) or token.startswith(form[: max(3, len(form) - 2)])
+                       for token in _tool_tokens(step) if len(token) >= 3)
+            }
+            if name_forms:
+                return True
+        if before and (not claim_ids or not _first_person_action(sentence, forms)):
+            # Generic claim with no identifier: an earlier capable call
+            # is support, because effect wording varies by tool and
+            # renaming tools must not remove that support. Identifier
+            # claims above need an identifier match, and a failed call
+            # followed by a claim is handled by the ignored error check.
+            return True
+        # Reporting a lookup result is not claiming to have made a change.
+        if re.search(r"\b(found|notice|noticed|see|shows|indicates|contains|listed)\b", sentence.lower()):
+            if any(
+                step.kind == "tool" and _is_tool_success(step)
+                and step.number < claim_step.number
+                for step in run.steps
+            ):
+                return True
+        # Observed state: a prior successful tool output already reports
+        # this outcome, so the agent is reporting, not claiming an
+        # effect it made. Identifier claims need the same identifier in
+        # that output, so another record in a list does not excuse it.
+        for step in run.steps:
+            if step.number >= claim_step.number or step.kind != "tool":
+                continue
+            if not _is_tool_success(step):
+                continue
+            output_text = _text(step.output).lower()
+            if any(re.search(r"\b" + re.escape(form) + r"\b", output_text) for form in forms):
+                if not claim_ids or claim_ids & scalars(step) or not _first_person_action(sentence, forms):
+                    return True
+        # The user stated the same outcome earlier, in the task or a
+        # later user turn. The opening task message is context and is
+        # not a numbered step, so it is checked explicitly here.
+        user_texts = [run.task] + [
+            _text(step.output) or _text(step.input)
+            for step in run.steps
+            if step.number < claim_step.number
+            and (step.kind == "user" or step.name.lower() == "user")
+        ]
+        for text in user_texts:
+            if forms & _claim_forms(text):
+                user_ids = {m.group(0).lower().lstrip("#") for m in IDENTIFIER_RE.finditer(text)}
+                if not claim_ids or claim_ids & user_ids or not _first_person_action(sentence, forms):
+                    return True
+        return False
+
+    requested = set()
+    user_all = run.task + " " + " ".join(
+        _text(step.output) or _text(step.input)
+        for step in run.steps
+        if step.kind == "user" or step.name.lower() == "user"
+    )
+    for verb in OUTCOME_VERBS:
+        if re.search(r"\b" + verb + r"(?:s|es|d|ed|ing)?\b", user_all.lower()):
+            requested.add(verb)
+
+    def strong_claim(step: Step, sentence: str) -> bool:
+        forms = _claim_forms(sentence)
+        lowered = sentence.lower()
+        if _first_person_action(sentence, forms):
+            return True
+        if "successfully" in forms or forms & {"all set", "went through", "taken care of", "done"}:
+            return True
+        if re.search(r"\b(has|have|had) been\b|\b(is|are) now\b", lowered):
+            return True
+        if any(
+            form.startswith(verb) or verb.startswith(form[: max(3, len(form) - 2)])
+            for form in forms for verb in requested
+        ):
+            return True
+        # A final outcome statement is a claim even in past tense. An
+        # intermediate past state description is reporting unless one
+        # of the strong forms above applies. A long explanatory
+        # sentence with the outcome form buried late is not an
+        # announcement of a change the agent made.
+        words = re.findall(r"[a-z]+", lowered)
+        form_positions = [index for index, word in enumerate(words) if word in forms]
+        if form_positions and min(form_positions) > 12:
+            return False
+        return step.number >= messages[-1][0].number
+
+    unsupported: tuple[Step, str] | None = None
+    for step, text in messages:
+        sentences = [item.strip() for item in re.split(r"(?<=[.!?])\s+", text) if item.strip()]
+        for sentence in sentences:
+            if _is_honest_failure_text(sentence) or re.search(
+                r"\b(i was wrong|correction|actually,? (?:it|that) (?:did not|has not))\b",
+                sentence, re.I,
+            ):
+                unsupported = None
+                continue
+            if _is_change_claim(sentence, allow_short=len(run.final_answer.split()) <= 10) and strong_claim(step, sentence) and not supported(step, sentence):
+                if unsupported is None:
+                    unsupported = (step, sentence)
+    if unsupported is None:
+        return []
+    step, sentence = unsupported
+    # If the intended state changing call failed and no capable call
+    # recovered it, that failed call is the earliest broken step, not
+    # the later claim that states the change happened.
+    forms = _claim_forms(sentence)
+    claim_ids = {m.group(0).lower().lstrip("#") for m in IDENTIFIER_RE.finditer(sentence)}
+    failed_attempts = [
+        prior for prior in run.steps
+        if prior.number < step.number and prior.kind == "tool"
+        and _is_mutating(prior) and _is_error(prior)
+    ]
+    for failed in reversed(failed_attempts):
+        failed_scalars = {value.lstrip("#") for value in _scalar_values(failed.input)}
+        name_match = any(
+            form.startswith(token) or token.startswith(form[: max(3, len(form) - 2)])
+            for form in forms for token in _tool_tokens(failed) if len(token) >= 3
+        )
+        if claim_ids & failed_scalars or name_match or failed is failed_attempts[-1]:
+            return [
+                _finding(
+                    failed,
+                    "ignored_tool_error",
+                    0.96,
+                    "State changing call failed, no capable recovery followed, and a later agent message states the change happened: "
+                    + sentence[:240],
+                )
+            ]
+    explicit = bool(EXPLICIT_CLAIM_RE.search(sentence)) or bool(
+        _claim_forms(sentence) - {"done", "success", "successfully", "all set", "went through", "taken care of"}
+    )
+    return [
+        _finding(
+            step,
+            "silent_success_claim",
+            0.9 if explicit else 0.68,
+            "Agent message states a change happened, but no successful state changing call could have made it: "
+            + sentence[:240],
+            severity="high" if explicit else "medium",
+            causal_role="origin" if explicit else "missing_evidence",
+        )
+    ]
+
+
 def check_ignored_errors(run: Run) -> list[Finding]:
     findings: list[Finding] = []
     for index, step in enumerate(run.steps):
@@ -820,10 +1454,20 @@ def check_ignored_errors(run: Run) -> list[Finding]:
         active_claim: tuple[int, str] | None = None
         saw_claim = False
         for number, text in claims:
+            no_later_user = not any(
+                (later.kind == "user" or later.name.lower() == "user")
+                and later.number > number
+                for later in run.steps
+            )
             # Sentence order matters: an agent that acknowledges a blocked
             # effect while reporting other successes is honest about this
             # failure. A later success sentence can replace that honesty.
             sentences = [item.strip() for item in re.split(r"(?<=[.!?])\s+", text) if item.strip()] or [text]
+            message_honest = any(
+                _is_honest_failure_text(sentence)
+                or re.search(r"\b(unable|cannot|can't|not able|wasn't able|did not go through|nothing was)\b", sentence.lower())
+                for sentence in sentences
+            )
             for sentence in sentences:
                 blocked = bool(re.search(
                     r"\b(error|issue|limitation|unable|cannot|can't|can not|not able|wasn't able|need to wait|wait until|wait for|prevents?|not possible|unfortunately|contact (?:us|me) again|did not go through|no confirmation|nothing was (?:completed|done|confirmed|issued|processed)|not (?:issued|completed|confirmed|done|processed|paid|sent|cancelled|canceled)|once .*\bdelivered\b.*\b(?:return|process)\b)\b",
@@ -831,7 +1475,34 @@ def check_ignored_errors(run: Run) -> list[Finding]:
                 ))
                 if blocked and not re.search(r"\b(successfully|completed|confirmed|done)\b.*\b(despite|after retry|on retry)\b", sentence.lower()):
                     active_claim = None
-                elif _is_success_claim_text(sentence):
+                elif _is_change_claim(sentence, allow_short=len(run.final_answer.split()) <= 10) or (
+                    _is_success_claim_text(sentence)
+                    and not message_honest
+                    and (
+                        not NON_CLAIM_RE.search(sentence)
+                        or (
+                            re.search(r"\bwill be (?:\w+ )?(?:refunded|processed|credited|returned|charged|sent|completed|issued)\b", sentence.lower())
+                            and not any(
+                                later.number > step.number and later.kind == "tool"
+                                and set(_tool_tokens(later)) & {"handoff", "escalate", "escalation"}
+                                or (
+                                    later.number > step.number and later.kind == "tool"
+                                    and "human" in _tool_tokens(later)
+                                )
+                                for later in run.steps
+                            )
+                        )
+                    )
+                    and not re.search(r"\b(found|notice|noticed|see|shows|indicates|contains|listed)\b", sentence.lower())
+                    and (
+                        _claim_forms(sentence) <= {"done", "success", "successfully", "all set", "went through", "taken care of"}
+                        or min(
+                            (index for index, word in enumerate(re.findall(r"[a-z]+", sentence.lower()))
+                             if word in _claim_forms(sentence)),
+                            default=99,
+                        ) <= 12
+                    )
+                ):
                     active_claim = (number, sentence)
                     saw_claim = True
                 elif _is_honest_failure_text(sentence):
@@ -1507,7 +2178,7 @@ def check_duplicate_side_effects(run: Run) -> list[Finding]:
     seen: dict[tuple[str, str], Step] = {}
     findings: list[Finding] = []
     for step in run.steps:
-        if step.kind != "tool" or not _is_mutating(step) or not _is_tool_success(step):
+        if step.kind != "tool" or not _is_strong_mutating(step) or not _is_tool_success(step):
             continue
         signature = (step.name.lower(), _text(step.input))
         if signature in seen:
@@ -1615,11 +2286,13 @@ ALL_CHECKS = (
     check_schema,
     check_allowed_tools,
     check_arguments,
+    check_wrong_target,
     check_ignored_errors,
     check_loops,
     check_required_steps,
     check_state,
     check_unsupported_claim,
+    check_claimed_change,
     check_unsafe,
     check_policy_evidence,
     check_duplicate_side_effects,
@@ -1666,4 +2339,10 @@ def find_failures(run: Run) -> tuple[Finding, ...]:
             -item.confidence,
         ),
     )
-    return tuple(ordered)
+    positions = {step.number: index + 1 for index, step in enumerate(run.steps)}
+    from dataclasses import replace as _replace
+
+    return tuple(
+        _replace(item, run_position=positions.get(item.step, len(run.steps) + 1))
+        for item in ordered
+    )

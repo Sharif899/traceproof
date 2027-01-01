@@ -129,6 +129,11 @@ def _status_text(value: Any, error: str, output: Any) -> str:
         "timed_out": "timeout",
         "timeout": "timeout",
         "rejected": "error",
+        "declined": "error",
+        "refused": "error",
+        "unsuccessful": "error",
+        "aborted": "error",
+        "not_completed": "error",
         "denied": "error",
         "cancelled": "error",
         "canceled": "error",
@@ -146,6 +151,24 @@ def _status_text(value: Any, error: str, output: Any) -> str:
     if isinstance(output, dict):
         if output.get("success") is False or output.get("ok") is False:
             status = "error"
+        if output.get("completed") is False or output.get("approved") is False:
+            status = "error"
+        for key in ("status", "state", "outcome", "result_status"):
+            raw = output.get(key)
+            if isinstance(raw, str) and raw.strip().lower().replace(" ", "_") in {
+                "failed", "failure", "declined", "rejected", "denied",
+                "refused", "unsuccessful", "aborted", "not_completed", "error",
+            }:
+                status = "error"
+        keys = {str(key).lower() for key in output}
+        if keys and keys <= {"message", "detail", "details", "reason", "description", "code"}:
+            text = " ".join(str(item) for item in output.values() if isinstance(item, str)).lower()
+            if any(word in text for word in (
+                "declined", "rejected", "denied", "refused", "unsuccessful",
+                "did not complete", "could not be completed", "not completed",
+                "unable to complete", "request failed", "payment failed",
+            )):
+                status = "error"
         nested_error = _error_text(output.get("error"))
         if nested_error:
             status = "error"
@@ -375,14 +398,17 @@ def _timestamp_key(step: Step) -> float | None:
         return None
 
 
-def _order_and_number(steps: list[Step]) -> tuple[Step, ...]:
+NUMBERING_CHOICES = ("exclude_task", "include_task", "zero_based")
+
+
+def _order_and_number(steps: list[Step], start: int = 1) -> tuple[Step, ...]:
     keys = [_timestamp_key(step) for step in steps]
     if steps and all(key is not None for key in keys) and keys != sorted(keys):
         ordered = [step for _, step in sorted(zip(keys, steps), key=lambda pair: pair[0])]
     else:
         ordered = steps
     numbered: list[Step] = []
-    for index, step in enumerate(ordered, start=1):
+    for index, step in enumerate(ordered, start=start):
         numbered.append(
             Step(
                 number=index,
@@ -446,7 +472,16 @@ def _otel_steps(data: dict[str, Any]) -> list[Any] | None:
     return spans
 
 
-def run_from_data(data: Any, source_shape: str = "json") -> Run:
+def run_from_data(data: Any, source_shape: str = "json", numbering: str = "exclude_task") -> Run:
+    """Numbering convention is explicit, never silent.
+
+    Default exclude_task: the opening task message is context and the
+    first recorded step after it is step 1. include_task counts the
+    opening task message as step 1. zero_based excludes the opening
+    task message and numbers the first recorded step as step 0.
+    """
+    if numbering not in NUMBERING_CHOICES:
+        raise ValueError(f"numbering must be one of {NUMBERING_CHOICES}")
     try:
         data = _normalise_keys(data)
     except RecursionError as exc:
@@ -552,10 +587,15 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
                 ):
                     final_answer = _as_text(step.output)
                     break
-    # Numbering convention: the initial user task event is context, not a
-    # numbered trajectory step. Later user turns keep their numbers.
-    if steps and task and steps[0].kind == "user" and _as_text(steps[0].output).strip() == task.strip():
-        steps = _order_and_number(list(steps[1:]))
+    # Numbering convention: default exclude_task treats the initial
+    # user task event as context, not a numbered trajectory step.
+    # Later user turns keep their numbers. include_task and zero_based
+    # are explicit caller choices documented in run_from_data.
+    if numbering in {"exclude_task", "zero_based"} and steps and task and steps[0].kind == "user" and _as_text(steps[0].output).strip() == task.strip():
+        steps = _order_and_number(list(steps[1:]), start=0 if numbering == "zero_based" else 1)
+    elif numbering == "zero_based":
+        steps = _order_and_number(list(steps), start=0)
+    metadata["numbering"] = numbering
     return Run(
         run_id=str(_first(container, ("run_id", "trace_id", "id", "trajectory_id"), "run")),
         task=task,
@@ -566,7 +606,7 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
     )
 
 
-def load_run(path: str | Path) -> Run:
+def load_run(path: str | Path, numbering: str = "exclude_task") -> Run:
     file_path = Path(path)
     if file_path.stat().st_size > MAX_FILE_BYTES:
         raise ValueError(f"Run file is larger than {MAX_FILE_BYTES} bytes: {file_path}")
@@ -574,7 +614,7 @@ def load_run(path: str | Path) -> Run:
     if not text:
         raise ValueError(f"Run file is empty: {file_path}")
     try:
-        return run_from_data(json.loads(text), source_shape=file_path.suffix.lstrip(".") or "json")
+        return run_from_data(json.loads(text), source_shape=file_path.suffix.lstrip(".") or "json", numbering=numbering)
     except RecursionError as exc:
         raise ValueError("Run data is nested too deeply") from exc
     except json.JSONDecodeError:
@@ -594,15 +634,15 @@ def load_run(path: str | Path) -> Run:
         if isinstance(first, dict) and any(isinstance(first.get(key), list) for key in STEP_KEYS):
             if len(rows) > 1:
                 raise ValueError("JSON lines file contains multiple runs. Use batch mode for multiple runs.")
-            return run_from_data(rows[0], source_shape="jsonl")
+            return run_from_data(rows[0], source_shape="jsonl", numbering=numbering)
         header_keys = {"run_id", "trace_id", "task", "instruction", "final_answer", "metadata", "goal"}
         if isinstance(first, dict) and header_keys.intersection(first) and not (
             {"tool", "tool_name", "kind", "role", "name"} & set(first)
         ):
             container = dict(rows[0])
             container["steps"] = rows[1:]
-            return run_from_data(container, source_shape="jsonl")
-        run = run_from_data(rows, source_shape="jsonl")
+            return run_from_data(container, source_shape="jsonl", numbering=numbering)
+        run = run_from_data(rows, source_shape="jsonl", numbering=numbering)
         return Run(
             run_id=run.run_id,
             task=run.task,

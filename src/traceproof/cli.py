@@ -25,11 +25,41 @@ from .loader import load_run
 from .verdict import judge
 
 
-def evaluate_file(path: str, compare: str | None = None) -> dict:
-    run = load_run(path)
-    comparison = load_run(compare) if compare else None
+def apply_step_offset(output: dict, step_offset: int) -> dict:
+    """Shift reported step numbers only. Run position, source step and
+    span id stay as recorded, so the finding can always be traced back.
+    """
+    if step_offset:
+        for key in ("first_broken_step", "split_step", "suspected_step"):
+            if isinstance(output.get(key), int):
+                output[key] += step_offset
+        for group in ("findings", "consequences"):
+            for item in output.get(group) or []:
+                if isinstance(item.get("step"), int):
+                    item["step"] += step_offset
+                if isinstance(item.get("suspected_step"), int):
+                    item["suspected_step"] += step_offset
+    output["numbering_detail"] = {
+        "convention": output.get("numbering") or "exclude_task",
+        "default_convention": "exclude_task",
+        "step_offset": step_offset,
+        "run_position": output.get("run_position"),
+        "source_step": output.get("source_step") or "",
+        "span_id": output.get("span_id") or "",
+    }
+    return output
+
+
+def evaluate_file(
+    path: str,
+    compare: str | None = None,
+    numbering: str = "exclude_task",
+    step_offset: int = 0,
+) -> dict:
+    run = load_run(path, numbering=numbering)
+    comparison = load_run(compare, numbering=numbering) if compare else None
     verdict = judge(run, comparison)
-    output = verdict.to_dict()
+    output = apply_step_offset(verdict.to_dict(), step_offset)
     output["source_shape"] = run.source_shape
     output["run"] = run.to_dict()
     output["futureagi"] = futureagi_state()
@@ -56,9 +86,10 @@ def main(argv: list[str] | None = None) -> int:
         batch_parser = argparse.ArgumentParser(prog="traceproof batch")
         batch_parser.add_argument("folder")
         batch_parser.add_argument("--out", default="traceproof_results")
+        batch_parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Default exclude_task counts the first recorded step after the opening task message as step 1.")
         batch_args = batch_parser.parse_args(raw_argv[1:])
         try:
-            result = batch_folder(batch_args.folder, batch_args.out)
+            result = batch_folder(batch_args.folder, batch_args.out, numbering=batch_args.step_numbering)
         except ValueError as exc:
             print(json.dumps({"status": "error", "reason": str(exc)}, indent=2))
             return 2
@@ -70,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("run", nargs="?", help="JSON or JSON lines recorded agent run")
     parser.add_argument("--compare", help="Optional good run JSON for split point comparison")
+    parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Default exclude_task counts the first recorded step after the opening task message as step 1. include_task counts the opening task message as step 1. zero_based counts the first recorded step after the opening task message as step 0.")
+    parser.add_argument("--step-offset", type=int, default=0, help="Added to reported step numbers only, matching tools practice_score step offset. Run position, source step and span id are unchanged.")
     parser.add_argument(
         "--futureagi",
         action="store_true",
@@ -130,13 +163,13 @@ def main(argv: list[str] | None = None) -> int:
     if not args.run:
         parser.error("run is required unless --benchmark or --serve is used")
     try:
-        run = load_run(args.run)
-        comparison = load_run(args.compare) if args.compare else None
+        run = load_run(args.run, numbering=args.step_numbering)
+        comparison = load_run(args.compare, numbering=args.step_numbering) if args.compare else None
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"status": "error", "reason": str(exc)}, indent=2))
         return 2
     verdict = judge(run, comparison)
-    output = verdict.to_dict()
+    output = apply_step_offset(verdict.to_dict(), args.step_offset)
     if args.investigator:
         outcome = run_investigator(run, verdict)
         output["investigator"] = outcome
