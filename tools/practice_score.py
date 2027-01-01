@@ -233,8 +233,11 @@ def command_predictor(command_template: str, timeout: int = 60) -> Callable[[dic
     return predict
 
 
-def default_predictor(timeout: int = 60) -> Callable[[dict], dict | None]:
-    return command_predictor(f"{shlex.quote(sys.executable)} -m traceproof.cli {{path}}", timeout=timeout)
+def default_predictor(timeout: int = 60, numbering: str = "exclude_task") -> Callable[[dict], dict | None]:
+    return command_predictor(
+        f"{shlex.quote(sys.executable)} -m traceproof.cli --step-numbering {numbering} {{path}}",
+        timeout=timeout,
+    )
 
 
 def baseline_predictors() -> dict[str, Callable[[dict], dict]]:
@@ -387,6 +390,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="second engine command template for baseline comparison counts")
     parser.add_argument("--baselines", action="store_true",
                         help="also count always first step and first error baselines")
+    parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"),
+                        default="exclude_task",
+                        help="step numbering convention passed to the default engine; default exclude_task")
     parser.add_argument("--step-offset", type=int, default=0,
                         help="added to predicted first broken step before comparison")
     parser.add_argument("--expected-step-offset", type=int, default=0,
@@ -417,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
                   duplicate_case_ids=duplicates,
                   show_hashed_misses=args.show_hashed_misses)
     predictor = (command_predictor(args.engine_command, timeout=args.timeout)
-                 if args.engine_command else default_predictor(timeout=args.timeout))
+                 if args.engine_command else default_predictor(timeout=args.timeout, numbering=args.step_numbering))
     primary = score(cases, answers, predictor, **common)
     output: dict[str, Any] = {"primary": primary}
     if args.compare_command:
