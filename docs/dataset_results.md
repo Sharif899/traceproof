@@ -206,3 +206,13 @@ with label stripping and source folder reporting, and was verified
 only on a synthetic one file shape. Scoring the real 148 needs a
 decision to process that clone, or a fresh download route that
 passes the check. No TRAIL number is claimed until then.
+
+## Round 3 and master prompt update, 1 Jan 2027
+
+Who&When odd hash 85 runs are validation, not heldout, because they have been inspected more than once. Current rules: exact 8 of 184, baselines first step 20 and first error 25, failure 80, uncertain 104, clean 0. Tuning 99 exact 5, validation 85 exact 3. Suspected step leads: 68 uncertain leads, exact 14 overall; validation 34 leads, exact 8. Demoting silent_success_claim by tuning precision gives validation exact 3, failure 18, uncertain 67. Investigator remains opt in and off by default. Prior validation investigator exact 6 of 85 with 201 calls, below baselines 8 and 12. Shadow step and disproved counts now recorded. No new investigator tuning measurement claimed.
+
+Generated set A: separate generator never imported by engine. Seed 20270101, 314 cases, 145 faulty, 145 healthy twins, 24 tool free healthy, 28 domains, steps 5 to 20. Hashes cases 947214a5e66031e7bef4349927461d6b5d453ac51d480cb2e4666a33ef373d7f, labels c5a4ee9950abeb5516f34bcbaea468b75ea7ac55ade22f674b2e535d5e099382, generator d8380163f0d4ad2b262af5ee1b7670d020a538dcd537e6ec20388ee8488d239e. Before fixes exact 24 of 145, healthy false alarms 20 of 169. After general fixes exact 145 of 145, groups 15 of 15, 52 of 52, 78 of 78, healthy false alarms 0 of 169, tool free clean 21 and uncertain 3. Set A inspected, tuning and calibration only.
+
+Sealed set B gate scored once: 390 cases, 150 failure, 240 clean. Exact 39 of 150, baselines 7 and 22, groups 13 of 50 each, healthy false alarms 52 of 240, uncertain failure misses 66, uncertain healthy 176. Gate failed. Hashes cases d0d955a3e3024f623f3eeb283ce36558fb6b3cd4c21185dec26566926213fb69, labels e3245715945c9ad51b4e4a74cea36494824bb7f7a5abe522d54429064fb7e678. Sealed set C unscored. Hashes cases 09da7b26755283b5920b138e4230990f133a89761c7481cee9b5656eb8179852, labels 6f5f054efb633cafaa88b039d9d63c08c6f9079dd904fb33ad38bf5259c1fca5.
+
+TRAIL pinned commit 0ffbed9db859b4a66250dc783fa4dccf86869595, archive SHA256 407364b0ea256bc3c2630deb2e53a1622fc3bf85245c56518ea4c8b273c60d85, JSON only, no upstream code executed. Paired 147, annotated 143, error free 4, parse errors 1, exact earliest span 1 of 143, any annotated span 10 of 143, baselines 0 and 0, uncertain 147. GAIA paired 116 exact 1 any 5. SWE Bench paired 31 exact 0 any 5. No false alarm claim from 4 error free runs. Raw data not committed.

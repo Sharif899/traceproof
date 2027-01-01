@@ -179,3 +179,9 @@ scores were recorded beside each accusation and did not decide the gate.
    accusation. The accusation gate adds citation discipline only. On the
    available labelled set it removed no false alarms and lost no correct
    steps.
+
+## Round 3 judge visible TrajectDB and Future AGI update
+
+One command: bash scripts/trajectdb_judge.sh examples /tmp/trajectdb-examples.json. Live local TrajectDB v1.14.2 loaded 3 runs, spans sent 10, spans read 10, readback verified 3 of 3, verdicts matched 3 of 3, clean 2, failure 1, uncertain 0. Judge visible failure synthetic_practice_ignored_error step 2 ignored_tool_error, ATQL query returned 4 rows for its trace, timeline steps 3, diff rows 4, first divergence step 0, LCS similarity 0.75. Candidate queries error_steps rows 1, error_then_llm_traces rows 1, tool_steps rows 6. TrajectDB does not improve verdicts. It stores, queries, timelines and diffs recorded runs; verdicts match file mode by construction when readback is faithful.
+
+Future AGI independent label check: heldout synthetic 34, right step 34 of 34, quote present 34 of 34, diagnostic faithfulness word overlap mean 0.4059, hosted false. Circular equals comparison removed. Change caused: quote grounding and ledger provenance added. No hosted score claimed.
