@@ -76,9 +76,10 @@ def test_format_generator_container_shapes():
 
 
 def test_format_generator_writes_only_under_tmp_by_default():
+    forbidden = Path.home() / "traceproof_generated_should_not_exist"
     with pytest.raises(ValueError):
-        fg.write_dataset(ROOT / "benchmark" / "generated_should_not_exist", pairs_per_fault=1)
-    assert not (ROOT / "benchmark" / "generated_should_not_exist").exists()
+        fg.write_dataset(forbidden, pairs_per_fault=1)
+    assert not forbidden.exists()
     with tempfile.TemporaryDirectory() as tmp:
         counts = fg.write_dataset(Path(tmp) / "out", seed=3, pairs_per_fault=2)
         assert counts["cases"] == 28
