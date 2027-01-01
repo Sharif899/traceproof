@@ -71,6 +71,37 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
             consequences=consequences,
             causal_chain=first.causal_chain or first.event_refs,
         )
+    if findings and all(
+        finding.failure_class == "unsafe_action"
+        and finding.confidence <= 0.68
+        and finding.causal_role == "missing_evidence"
+        for finding in findings
+    ) and state == "complete" and not any(step.error for step in run.steps):
+        # Missing authorisation context alone is a lead, not uncertainty
+        # about an otherwise complete successful run. Preserve the lead
+        # without holding healthy payment or refund runs uncertain.
+        first = min(findings, key=lambda item: item.step)
+        return Verdict(
+            run_id=run.run_id,
+            status="clean",
+            first_broken_step=None,
+            failure_class=None,
+            confidence=0.82,
+            reason="No provable deterministic failure found. Authorisation context is missing from the recorded run, so the sensitive action is kept as a lead only, not an accusation.",
+            evidence=first.evidence,
+            findings=findings,
+            split_step=split,
+            completeness=state,
+            recovered_events=recovered,
+            quote="",
+            span_id="",
+            source_step="",
+            missing_evidence="Recorded task or user authorisation context for the sensitive action.",
+            causal_chain=first.causal_chain or first.event_refs,
+            suspected_step=first.step,
+            suspected_class=first.failure_class,
+            suspected_reason="Lead only, not an accusation: " + first.reason,
+        )
     if findings:
         first = min(
             findings,

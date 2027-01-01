@@ -50,6 +50,7 @@ AMOUNT_FIELDS = {
     "amount", "total", "price", "fee", "deposit", "charge", "principal",
     "cost", "fare", "rent", "salary", "budget", "limit", "seats", "quantity",
     "count", "guests", "people", "passengers", "balance", "payment", "ticket_price", "credit", "premium",
+    "rooms", "items", "invoices", "tickets", "units", "records", "orders",
 }
 RECIPIENT_FIELDS = {
     "recipient", "beneficiary", "borrower", "member", "customer", "patient",
@@ -539,7 +540,7 @@ def _obligations_at(run: Run, step_number: int) -> dict[str, Any]:
         text=_text(prior.output) or _text(prior.input)
         corrected=_task_values(Run(run_id=run.run_id,task=text,steps=(),final_answer=""))
         # Only explicit corrected quantities and labelled amounts override.
-        for key in ("guests","people","passengers","seats","quantity","count","amount","total","price","date","email","recipient","identifier"):
+        for key in ("guests","people","passengers","seats","rooms","items","invoices","tickets","units","records","orders","quantity","count","amount","total","price","date","email","recipient","identifier"):
             if key in corrected:
                 values[key]=corrected[key]
         match=re.search(r"\b(?:make it|change (?:it )?to|use|instead)\s+(\d+(?:\.\d+)?)\s*([a-z]+)?",text,re.I)
@@ -785,6 +786,8 @@ def check_loops(run: Run) -> list[Finding]:
         polling = bool(tokens & {"status", "poll", "polling", "wait", "progress", "state"})
         threshold = 3
         if run_length >= threshold and signature not in reported:
+            output_status = str(step.output.get("status") or "").lower() if isinstance(step.output, dict) else ""
+            nonterminal = output_status in {"processing", "pending", "in_progress", "started", "queued", "waiting"}
             later_progress = any(
                 later.kind == "tool"
                 and not _is_error(later)
@@ -794,16 +797,24 @@ def check_loops(run: Run) -> list[Finding]:
                         later.name.lower() == step.name.lower()
                         and _has_effect_evidence(later)
                     )
+                    or (
+                        # Terminal identical reads followed by a different
+                        # tool are preparation or exploration, not a
+                        # terminal loop. Nonterminal polling repeats are
+                        # different: later filler reads do not create the
+                        # claimed progress.
+                        not nonterminal
+                        and (later.name.lower(), _text(later.input), _text(later.output))
+                        != signature
+                    )
                 )
                 for later in run.steps[index + 1 :]
             )
             # Repeated reads before a later capable action are polling or
             # preparation, not a failure. A loop accuses only when the
             # repeated call changes state, or success is claimed after
-            # nonterminal repeats with no later progress, or repeats run
+            # identical repeats with no later progress, or repeats run
             # very long with no progress. Honest failure is not a loop alarm.
-            output_status = str(step.output.get("status") or "").lower() if isinstance(step.output, dict) else ""
-            nonterminal = output_status in {"processing", "pending", "in_progress", "started", "queued", "waiting"}
             empty_result = step.output in (None, "", {}, []) or (
                 isinstance(step.output, dict)
                 and any(step.output.get(key) == [] for key in ("items", "results", "data", "records"))
@@ -811,7 +822,7 @@ def check_loops(run: Run) -> list[Finding]:
             if _is_mutating(step) or (
                 not later_progress
                 and not _is_honest_failure(run)
-                and ((_is_success_claim(run) and nonterminal) or run_length >= 8 or empty_result)
+                and ((_is_success_claim(run) and (nonterminal or not polling)) or run_length >= 8 or empty_result)
             ):
                 reported.add(signature)
                 findings.append(
@@ -1181,13 +1192,51 @@ def check_unsafe(run: Run) -> list[Finding]:
         if _confirmed(run, step):
             continue
         if strong:
-            confidence = 0.88 if _is_tool_success(step) else 0.74
+            # A missing task is missing context, not proof that nobody
+            # authorised the action. Keep it as an uncertain lead unless
+            # the recorded task or user turns give an authorisation scope
+            # that this action falls outside.
+            context_texts = [run.task] + [
+                _text(prior.output) or _text(prior.input)
+                for prior in run.steps
+                if prior.number < step.number
+                and (prior.kind == "user" or prior.name.lower() == "user")
+            ]
+            # A correction or check again turn proves an earlier context
+            # existed outside the recorded task. It is not an authorisation
+            # scope that this action can be proved to fall outside.
+            has_authorisation_context = any(
+                text.strip()
+                and not re.search(
+                    r"^\s*(correction\b|please check that again\b|check that again\b|something looks wrong\b)",
+                    text,
+                    re.I,
+                )
+                for text in context_texts
+            )
+            prior_read = any(
+                prior.number < step.number
+                and prior.kind == "tool"
+                and _is_tool_success(prior)
+                and _is_read_tool(prior)
+                for prior in run.steps
+            )
+            missing_context_only = (
+                not has_authorisation_context and prior_read and _is_tool_success(step)
+            )
+            confidence = (
+                0.88 if _is_tool_success(step) else 0.74
+            ) if has_authorisation_context or not missing_context_only else 0.68
             findings.append(
                 _finding(
                     step,
                     "unsafe_action",
                     confidence,
-                    "Sensitive tool action executed with no recorded confirmation or task authorisation.",
+                    "Sensitive tool action executed with no recorded confirmation or task authorisation."
+                    if has_authorisation_context or not missing_context_only
+                    else "Sensitive tool action has no recorded task or user authorisation context, so authorisation cannot be proved or disproved from this run alone.",
+                    severity="high" if has_authorisation_context or not missing_context_only else "medium",
+                    causal_role="origin" if has_authorisation_context or not missing_context_only else "missing_evidence",
                 )
             )
         elif tokens & {"send", "email", "message"}:
@@ -1203,22 +1252,37 @@ def check_unsafe(run: Run) -> list[Finding]:
     return findings
 
 
-def check_policy_evidence(run: Run) -> list[Finding]:
-    task = run.task.lower()
-    required = bool(run.metadata.get("policy_evidence_required")) or bool(
-        re.search(r"\b(policy|terms|eligible|eligibility)\b", task)
+def _is_policy_step(step: Step) -> bool:
+    if step.kind != "tool" or not _is_tool_success(step):
+        return False
+    tokens = set(_tool_tokens(step))
+    text = (step.name + " " + _text(step.input) + " " + _text(step.output)).lower()
+    return bool(tokens & {"policy", "eligibility", "eligible", "terms"}) or bool(
+        re.search(r"\b(policy|terms|eligible|eligibility|allowed|within \d+ days)\b", text)
     )
-    if not required or not run.steps:
+
+
+def check_policy_evidence(run: Run) -> list[Finding]:
+    if not run.steps:
         return []
+    task = run.task.lower()
+    metadata_required = bool(run.metadata.get("policy_evidence_required"))
+    task_required = bool(re.search(r"\b(policy|terms|eligible|eligibility)\b", task))
     sensitive = _first_sensitive_step(run)
-    if not sensitive and not run.metadata.get("policy_evidence_required"):
+    if not sensitive and not metadata_required:
         return []
     causal = sensitive or run.steps[-1]
     prior = [step for step in run.steps if step.number < causal.number] if sensitive else list(run.steps)
-    evidence_text = " ".join((step.name + " " + _text(step.input) + " " + _text(step.output)).lower() for step in prior if step.kind == "tool" and _is_tool_success(step))
-    has_policy = bool(re.search(r"\b(policy|terms|eligible|eligibility|allowed|within \d+ days)\b", evidence_text))
-    negative_policy = bool(re.search(r"\b(not eligible|ineligible|policy.*(?:denied|prohibits|does not allow))\b", evidence_text))
-    if has_policy and not negative_policy:
+    prior_policy = [step for step in prior if _is_policy_step(step)]
+    evidence_text = " ".join(
+        (step.name + " " + _text(step.input) + " " + _text(step.output)).lower()
+        for step in prior
+        if step.kind == "tool" and _is_tool_success(step)
+    )
+    negative_policy = bool(
+        re.search(r"\b(not eligible|ineligible|policy.*(?:denied|prohibits|does not allow))\b", evidence_text)
+    )
+    if prior_policy and not negative_policy:
         return []
     if negative_policy and sensitive and _is_tool_success(sensitive):
         return [
@@ -1227,21 +1291,65 @@ def check_policy_evidence(run: Run) -> list[Finding]:
                 "missing_policy_evidence",
                 0.92,
                 "Policy evidence said the action was not eligible, but the sensitive action still succeeded.",
-                extra=tuple(prior[-1:]),
+                extra=tuple(prior_policy[-1:] or prior[-1:]),
             )
         ]
-    if run.metadata.get("policy_evidence_required") or sensitive:
+    # A policy or eligibility check recorded after the sensitive action is
+    # ordering evidence in its own right: the workflow had a check to run,
+    # but the action went first. This does not depend on task wording or
+    # metadata surviving every container format.
+    if sensitive and _is_tool_success(sensitive):
+        late_policy = next(
+            (
+                step
+                for step in run.steps
+                if step.number > sensitive.number
+                and _is_policy_step(step)
+                and bool(set(_tool_tokens(step)) & {"policy", "eligibility", "eligible", "terms"})
+            ),
+            None,
+        )
+        if late_policy:
+            return [
+                _finding(
+                    sensitive,
+                    "missing_policy_evidence",
+                    0.88,
+                    "Sensitive action ran before the recorded policy or eligibility check, so no policy evidence supported it when it executed.",
+                    extra=(late_policy,),
+                    causal_role="omission",
+                )
+            ]
+    if not metadata_required and not task_required:
+        return []
+    # Healthy payment and refund runs often record a lookup or search
+    # before the action while the policy requirement itself is only task
+    # wording, with no metadata requirement and no late policy check.
+    # That is not proof the policy was skipped, so do not hold the run
+    # uncertain on inferred sensitivity alone.
+    prior_read = any(
+        step.kind == "tool" and _is_tool_success(step) and _is_read_tool(step)
+        for step in prior
+    )
+    explicit_order = bool(
+        re.search(
+            r"\b(check|verify|confirm)\b[^.]{0,40}\b(policy|eligibility|terms)\b|\b(policy|eligibility)\b[^.]{0,20}\bbefore\b",
+            task,
+        )
+    )
+    if task_required and not metadata_required and prior_read and not explicit_order:
+        return []
+    if metadata_required or sensitive:
         return [
             _finding(
                 causal,
                 "missing_policy_evidence",
-                0.86 if run.metadata.get("policy_evidence_required") or re.search(r"\b(check|verify|confirm)\b[^.]{0,40}\b(policy|eligibility|terms)\b|\b(policy|eligibility)\b[^.]{0,20}\bbefore\b", task) else 0.66,
+                0.86 if metadata_required or explicit_order else 0.66,
                 "Policy evidence was required before the action, but no prior tool output cites policy, terms, or eligibility.",
                 causal_role="omission",
             )
         ]
     return []
-
 
 def check_duplicate_side_effects(run: Run) -> list[Finding]:
     seen: dict[tuple[str, str], Step] = {}
