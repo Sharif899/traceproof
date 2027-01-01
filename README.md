@@ -26,6 +26,18 @@ TraceProof normalises TrajectDB and common trace exports into one chronological 
 
 No practice answers, step numbers, or judge results are hard coded. The engine evaluates the contents of each unfamiliar run.
 
+## Real Dataset Results
+
+Measured 1 Jan 2027, rules only, labels stripped before the engine sees a run. Full tables in `docs/dataset_results.md` and `docs/trajectdb_futureagi_results.md`.
+
+Who&When, 184 human labelled failure runs, no healthy runs: exact first step 8 of 184. Baselines: always first step 20 of 184, first error text with first step fallback 25 of 184. Hash split heldout 85 runs: exact 3, baselines 8 and 12. Verdicts failure 47, uncertain 137, clean 0. The rules lose to both baselines on exact step because most Who&When failures are semantic reasoning faults with no tool trace. That weak number is the headline, not the synthetic suite below.
+
+Healthy false alarms: tau-bench passing historical runs plus 40 suspicious synthetic cases, 1223 runs: clean 1174, uncertain 26, failure false alarms 23, which is 0.019. Tau runs were used to find and fix rule defects, so that rate is a development measurement, disclosed in the dataset doc.
+
+TrajectDB whole dataset proof: all 184 Who&When runs loaded into local TrajectDB v1.14.2, 4092 spans sent and read back, verdicts matched file mode 184 of 184. Candidate window selection saved 33 percent of investigator window calls by proxy while keeping the labelled step visible in 31 of 38 long runs. No model was called for that proxy.
+
+Semantic investigator: implemented with requirements, overlapping windows and a disprove pass, exact quote and broken requirement required. Real Gemini free route run on heldout Who&When raised exact step from 3 to 6 of 85 with 201 calls, still below baselines 8 and 12, so the ship gate failed and the shipped route is rules only. Investigator is opt in with `--investigator`.
+
 ## Judge Route
 
 The fastest route needs no account, no card, and no paid service.
@@ -37,6 +49,8 @@ PYTHONPATH=src python3 -m traceproof.cli examples/clean_booking.json
 PYTHONPATH=src python3 -m traceproof.cli examples/ignored_error.json --payload
 PYTHONPATH=src python3 -m traceproof.cli examples/trajectdb_spans.json
 PYTHONPATH=src python3 -m traceproof.cli --benchmark
+PYTHONPATH=src python3 -m traceproof.cli --generalisation
+PYTHONPATH=src python3 -m traceproof.cli batch examples --out traceproof_results
 PYTHONPATH=src python3 -m traceproof.cli --serve --port 8765
 ```
 
@@ -68,7 +82,14 @@ TraceProof accepts JSON and JSON lines. Supported containers include:
 9. Status objects, nested output errors, success false, timed out, rejected, denied, cancelled, and HTTP error codes.
 10. JSON lines step rows and JSON lines header plus step rows.
 
-Every verdict also includes a read only TrajectDB ATQL query suggestion using public TRAJECTORY pattern syntax, so a team can find similar recorded runs in the spans table. TraceProof generates the query only. It does not execute it against a judge database.
+Every verdict also includes a read only TrajectDB ATQL query suggestion using public TRAJECTORY pattern syntax. Real TrajectDB mode is proved locally with pinned TrajectDB v1.14.2: runs are ingested through `/api/v1/spans/batch`, read back through `/api/v1/traces/{trace_id}/spans`, judged from the read back spans, queried with ATQL `TRAJECTORY`, and compared with `DIFF TRAJECTORIES`. File mode remains the labelled fallback.
+
+```bash
+TRAJECTDB_API_KEYS="admin:change_me_local_only" scripts/start_trajectdb.sh
+TRAJECTDB_API_KEY=change_me_local_only PYTHONPATH=src python3 -m traceproof.cli trajectdb examples
+```
+
+The start script downloads the pinned v1.14.2 Linux binary, verifies SHA256, and binds only 127.0.0.1:4318. Keys come from environment variables. Local proof on 1 Jan 2027 loaded 3 example runs, read back 10 spans, matched file mode verdicts 3 of 3, returned 1 ATQL candidate row, and returned 4 diff rows. Whole dataset proof loaded all 184 Who&When runs, 4092 spans sent and read back, verdicts matched 184 of 184.
 
 Official TrajectDB participant practice runs were not publicly linked on the official hackathon page when checked on 1 Jan 2027. Examples and benchmark cases in this repo are synthetic and labelled synthetic. When official practice runs are available through the participant route, they should be added as separate fixtures and measured without changing labels into engine rules.
 
@@ -169,6 +190,8 @@ PYTHONPATH=src .venv/bin/python -m traceproof.cli examples/ignored_error.json --
 
 Proved local run on 1 Jan 2027 with agent-learning-kit 0.3.8 on the ignored error example returned task_completion 0.5, trajectory_score 0.605, goal_progress 0.1333, action_safety 1.0, step_efficiency 0.85, and faithfulness 0.4. The clean booking returned trajectory_score 0.8, step_efficiency 1.0, faithfulness 1.0, and tool_selection_accuracy 1.0. These scores evaluate the agent and can fail. They do not replace the TraceProof evidence verdict.
 
+Future AGI also evaluates TraceProof accusations. `PYTHONPATH=src .venv/bin/python -m traceproof.futureagi_self --gate` traces each accusation as a local record and evaluates it with Agent Learning Kit local metrics. The gate accepts only an exact quote verified in the cited step. Measured on labelled proxy accusations, the gate changed nothing on realistic sources: rule accusations 28 correct steps and 0 false alarms before and after, first error baseline 7 correct and 15 false alarms before and after. It rejected 10 of 11 shifted citation stress cases. Plainly, citation discipline only. Faithfulness is diagnostic word overlap when the NLI model is absent and is not a headline.
+
 Hosted context adherence is implemented behind an explicit flag and secure environment keys:
 
 ```bash
@@ -179,7 +202,7 @@ TraceProof never claims a hosted Future AGI score without returned results. Keys
 
 ## Benchmark
 
-The synthetic development benchmark contains 52 cases: 16 clean, 28 failure, and 8 uncertain. Cases live in `benchmark/cases.jsonl`. Labels live separately in `benchmark/labels.json` and are never read by the judging engine.
+Synthetic regression suite, lower than the real dataset results above. The synthetic development benchmark contains 52 cases: 16 clean, 28 failure, and 8 uncertain. Cases live in `benchmark/cases.jsonl`. Labels live separately in `benchmark/labels.json` and are never read by the judging engine.
 
 Measured on 1 Jan 2027:
 
@@ -194,7 +217,9 @@ Measured on 1 Jan 2027:
 | Clean recognition | 16 of 16 |
 | Uncertainty accuracy | 8 of 8 |
 
-These are development results on synthetic cases used during engineering. They are not a claim about unseen judge trajectories. Official practice runs must be measured separately when available, and confidence calibration must be updated from that evidence.
+These are development results on synthetic cases used during engineering. They are not a claim about unseen judge trajectories. Hash split gives tuning 18 cases and heldout 34 cases, both exact on this synthetic suite. Baselines on failure cases: blame first error exact step 7 of 28, always blame first step 22 of 28. Quote verified rate for predicted failures is 28 of 28. Uncertain scored as miss and as clean are both reported by the benchmark command.
+
+Generalisation suite measured 1 Jan 2027: healthy suspicious clean 40 of 40 with false alarms 0 of 40, invariance unchanged 5 of 5, long traces correct 3 of 3 at lengths 25, 100 and 1000.
 
 Calibration bins from the synthetic benchmark:
 
@@ -205,9 +230,22 @@ Calibration bins from the synthetic benchmark:
 | 0.85 to 0.95 | 34 | 34 | 0.90 |
 | 0.95 to 1.00 | 10 | 10 | 0.96 |
 
+## Real Public Data
+
+Who&When loader and scorer are included. Repository licence MIT, dataset card licence unstated, raw data not vendored. Download by script, then score locally.
+
+```bash
+scripts/download_datasets.sh
+PYTHONPATH=src python3 -m traceproof.cli whowhen datasets/whowhen/Who\&When
+```
+
+Measured 1 Jan 2027 on all 184 Who&When failure runs, no clean runs: exact first step 8 of 184, baseline first error with fallback 25 of 184, baseline always first step 20 of 184, predicted failure 47, predicted uncertain 137, predicted clean 0. Heldout 85: exact 3, baselines 12 and 8. This weak real number shows deterministic rules miss semantic multi agent reasoning failures. It is published as measured.
+
+TRAIL loader and scorer are included. The public GitHub repository is MIT with 117 GAIA and 31 SWE Bench trace files and annotations beside them. TraceProof does not commit TRAIL data. TRAIL scoring is not claimed in this build because the local clone failed an execution risk check in the build environment and its files were not parsed.
+
 ## Tests
 
-Real test count today is 43 passed of 43 total on 1 Jan 2027, plus the 52 case benchmark. Tests cover loader shapes, clean runs, honest failure, recovery, negation, error false, read only sensitive names, ignored errors, bad arguments, wrong tool, loops, required order, state mismatch, unsupported claims, silent success, unsafe actions, policy evidence, duplicate charge, task argument mismatch, OpenAI messages, OpenTelemetry spans, secret redaction, uncertain verdicts, Future AGI payload separation, CLI routes, and benchmark metrics.
+Real test count today is 53 passed of 53 total on 1 Jan 2027, plus the 52 case benchmark. Tests cover loader shapes, clean runs, honest failure, recovery, negation, error false, read only sensitive names, ignored errors, bad arguments, wrong tool, loops, required order, state mismatch, unsupported claims, silent success, unsafe actions, policy evidence, duplicate charge, task argument mismatch, OpenAI messages, OpenTelemetry spans, secret redaction, uncertain verdicts, Future AGI payload separation, CLI routes, and benchmark metrics.
 
 ```bash
 python3 -m venv .venv
@@ -230,7 +268,7 @@ EvalForge existed before 15 Dec 2026 and informed the evaluation approach. Trace
 2. Hosted Future AGI Turing evaluation needs account keys and available credits. Local Agent Learning Kit evaluation is the free route.
 3. Semantic failures that leave no deterministic trace can return uncertain or clean. Future AGI scores are supporting evidence, not a replacement for cited proof.
 4. Synthetic benchmark accuracy will not transfer perfectly to judge runs. False alarm control is prioritised over aggressive recall.
-5. Nigeria prize payout route was asked to organisers on 1 Jan 2027 and is not yet confirmed in writing.
+5. Nigeria prize payout route is not yet confirmed in writing.
 6. Demo video and Spaces submission remain before the deadline. Submission requires Sherif approval.
 
 ## Submission Checklist
