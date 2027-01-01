@@ -18,7 +18,7 @@ from .models import Finding, Run, Step
 
 NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?%?")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d{2,}[A-Z0-9_-]*\b")
+IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d+[A-Z0-9_-]*\b")
 READ_PREFIXES = {
     "get", "list", "search", "lookup", "check", "read", "fetch", "view", "show",
     "find", "verify", "validate", "prepare", "preview", "calculate", "estimate",
@@ -183,33 +183,48 @@ def _matches_any(text: str, patterns: tuple[str, ...]) -> bool:
     return any(re.search(pattern, lowered) for pattern in patterns)
 
 
+OUTCOME_VERBS = {
+    "activate", "approve", "assign", "book", "cancel", "charge", "close",
+    "complete", "confirm", "create", "delete", "deliver", "dispatch",
+    "email", "enrol", "enroll", "finish", "grant", "issue", "open", "pay",
+    "process", "publish", "refund", "register", "release", "renew",
+    "reserve", "resolve", "schedule", "send", "settle", "ship", "submit",
+    "transfer", "update", "upload", "withdraw", "order", "purchase",
+    "invite", "post", "apply", "add", "change", "edit", "move", "start",
+    "stop", "accept", "reject", "subscribe", "checkout", "allocate",
+}
+def _outcome_forms() -> set[str]:
+    forms=set()
+    for verb in OUTCOME_VERBS:
+        forms.add(verb+"d" if verb.endswith("e") else verb+"ed")
+        if verb.endswith("y"): forms.add(verb[:-1]+"ied")
+    forms.update({"done","sent","paid","built","written","made","set","sorted","successfully","success","all set","went through","taken care of"})
+    return forms
+OUTCOME_FORMS=_outcome_forms()
+
 def _is_success_claim(run: Run) -> bool:
-    final = run.final_answer.lower()
+    final = run.final_answer.lower().strip()
     if not final:
         return False
-    if _matches_any(final, FAILURE_PATTERNS) and not re.search(
-        r"\b(?:but|however|instead|then)\b.*\b\w+(?:ed|en)\b",
-        final,
-    ):
+    # Goodbye or thanks alone is not an outcome claim.
+    stripped=re.sub(r"[^a-z ]"," ",final)
+    words=[w for w in stripped.split() if w]
+    if words and all(w in {"goodbye","bye","thanks","thank","you","great","perfect","okay","ok","hello","hi","welcome","please","let","me","know","if","need","anything","else","have","a","nice","day"} for w in words):
         return False
-    if _matches_any(final, SUCCESS_PATTERNS):
-        return True
-    # Outcome assertion grammar, not a fixed outcome word list: a subject
-    # with is/was/has been plus a past participle, a subject with a past
-    # tense verb, or a small set of completion idioms. Negated outcomes are
-    # honest failure, handled above and by the negation guard here.
-    if re.search(r"\b(?:not|never|no longer)\s+\w+(?:ed|en)\b", final):
-        return False
-    if re.search(r"\b(?:is|was|are|were|has been|have been|had been)\s+(?:now\s+)?[a-z]+(?:ed|en)\b", final):
-        return True
-    if re.search(r"\b(?:went through|all set|sorted|taken care of)\b", final):
-        return True
-    if re.search(r"(?:^|[.!]\s*)(?:[a-z]+[,\s]+){0,4}[a-z]+(?:ed|en)\b", final):
-        # Sentence opening past tense outcome, for example a noun phrase
-        # followed by issued, activated, dispatched, or emailed.
-        return True
-    return False
-
+    if _matches_any(final, FAILURE_PATTERNS):
+        # Only an explicit later success clause overrides honest failure.
+        tail=re.split(r"\b(?:but|however|instead|then)\b",final)[-1]
+        if tail==final or not any(re.search(r"\b"+re.escape(form)+r"\b",tail) for form in OUTCOME_FORMS if " " not in form):
+            return False
+        final=tail
+    if re.search(r"\b(?:not|never|no longer|cannot|can't|won't|unable to|could not)\s+(?:\w+\s+){0,2}\w+(?:ed|en)?\b", final):
+        # Negated outcome unless another positive outcome sentence exists.
+        sentences=[x for x in re.split(r"(?<=[.!?])\s+",final) if x]
+        positive=[x for x in sentences if not re.search(r"\b(?:not|never|no longer|unable|could not|failed)\b",x)]
+        if not positive:
+            return False
+        final=" ".join(positive)
+    return any(re.search(r"\b"+re.escape(form)+r"\b",final) for form in OUTCOME_FORMS)
 
 def _is_honest_failure(run: Run) -> bool:
     return bool(run.final_answer) and (
@@ -254,6 +269,25 @@ def _step_cache(run: Run) -> list[dict[str, Any]]:
     return cache
 
 
+
+def _scalar_strings(value: Any, _depth: int = 0) -> set[str]:
+    found:set[str]=set()
+    if _depth>12:
+        return found
+    if isinstance(value,dict):
+        for item in list(value.values())[:200]:
+            found |= _scalar_strings(item,_depth+1)
+            if len(found)>=500: break
+    elif isinstance(value,(list,tuple)):
+        for item in list(value)[:200]:
+            found |= _scalar_strings(item,_depth+1)
+            if len(found)>=500: break
+    elif isinstance(value,str) and len(value.strip())>=3:
+        found.add(value.strip().lower())
+    elif isinstance(value,(int,float)) and not isinstance(value,bool):
+        found.add(str(value).lower())
+    return found
+
 def _relevant_recovery_uncached(run: Run, index: int) -> Step | None:
     failed = run.steps[index]
     cache = _step_cache(run)
@@ -280,11 +314,40 @@ def _relevant_recovery_uncached(run: Run, index: int) -> Step | None:
             if cache[later_index]["mutating"] and (same_tool or shared_entity or shared_object or fallback_name):
                 return later
             continue
-        # Read failure recovery: a later read that supplies the entity or
-        # value the final answer uses counts, even through another tool.
+        # Read failure recovery: a later successful read with the same
+        # purpose counts when the agent proceeds on its result. Purpose is
+        # inferred from shared object tokens, shared input values, output
+        # values consumed by later calls, or values used in the final
+        # answer. Tool names for specific datasets are never used.
+        if cache[later_index]["mutating"]:
+            continue
         later_numbers = cache[later_index]["output_numbers"]
         supports_final = bool(final_values & later_entities) or bool(final_numbers & later_numbers)
-        if same_tool or fallback_name or (shared_entity and supports_final) or (shared_object and supports_final):
+        failed_values=_scalar_strings(failed.input)
+        later_input_values=_scalar_strings(later.input)
+        shared_input=bool(failed_values & later_input_values)
+        later_output_values={value for value in _scalar_strings(later.output) if value not in {"true","false","ok","success","available","confirmed","completed"} and len(value)>=4}
+        consumed=False
+        proceeded=False
+        for after in run.steps[later_index+1:]:
+            if after.kind!="tool":
+                continue
+            if _scalar_strings(after.input) & later_output_values:
+                consumed=True
+            if _is_tool_success(after):
+                proceeded=True
+        final_text=run.final_answer.lower()
+        if any(value in final_text for value in later_output_values if len(value)>=4):
+            supports_final=True
+        if same_tool or fallback_name:
+            return later
+        if consumed and (shared_object or shared_entity or shared_input or supports_final):
+            return later
+        if shared_object and (proceeded or supports_final or consumed):
+            return later
+        if (shared_entity or shared_input) and (proceeded or supports_final):
+            return later
+        if supports_final and (shared_object or shared_entity or shared_input):
             return later
     return None
 
@@ -421,11 +484,11 @@ def _task_values(run: Run) -> dict[str, Any]:
     # Unlabelled salient amount: transfer/pay/refund/send/issue/of NUMBER,
     # where NUMBER is not part of an identifier.
     generic = None
-    for match in re.finditer(r"\b(?:transfer|pay|refund|send|issue|charge|deposit|withdraw)\s+(?:of\s+)?(\d+(?:,\d{3})*(?:\.\d+)?)\b", task, re.I):
+    for match in re.finditer(r"\b(?:transfer|pay|refund|send|issue|charge|deposit|withdraw)\s+(?:of\s+)?(?:usd|eur|gbp|ngn|\$|€|£)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b(?!\s+(?:items?|invoices?|tickets?|guests?|people|passengers?|seats?|rooms?|orders?|records?|units?)\b)", task, re.I):
         generic = float(match.group(1).replace(",", ""))
         break
     if generic is None:
-        match = re.search(r"\b(?:of|at|for)\s+(\d+(?:,\d{3})*(?:\.\d+)?)\b", task, re.I)
+        match = re.search(r"\b(?:of|for|at)\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s+(?:to|for|and)\b", task, re.I)
         if match:
             generic = float(match.group(1).replace(",", ""))
     if generic is not None:
@@ -466,10 +529,31 @@ def _prior_known_text(run: Run, step_number: int) -> str:
             parts.append(_text(prior.output))
     return " ".join(parts)
 
+
+def _obligations_at(run: Run, step_number: int) -> dict[str, Any]:
+    values=dict(_task_values(run))
+    # Later user corrections override the original task for later calls.
+    for prior in run.steps:
+        if prior.number>=step_number: break
+        if prior.kind!="user" and prior.name.lower()!="user": continue
+        text=_text(prior.output) or _text(prior.input)
+        corrected=_task_values(Run(run_id=run.run_id,task=text,steps=(),final_answer=""))
+        # Only explicit corrected quantities and labelled amounts override.
+        for key in ("guests","people","passengers","seats","quantity","count","amount","total","price","date","email","recipient","identifier"):
+            if key in corrected:
+                values[key]=corrected[key]
+        match=re.search(r"\b(?:make it|change (?:it )?to|use|instead)\s+(\d+(?:\.\d+)?)\s*([a-z]+)?",text,re.I)
+        if match:
+            unit=(match.group(2) or "").lower()
+            for key in ("guests","people","passengers","seats","rooms","items","invoices","quantity","count"):
+                if unit.startswith(key[:-1]):
+                    values[key]=float(match.group(1))
+    return values
+
 def check_arguments(run: Run) -> list[Finding]:
     findings: list[Finding] = []
-    task_values = _task_values(run)
     for index, step in enumerate(run.steps):
+        task_values = _obligations_at(run, step.number)
         if step.kind != "tool" or not isinstance(step.input, dict):
             continue
         recovered = next(
@@ -548,7 +632,7 @@ def check_arguments(run: Run) -> list[Finding]:
             expected = task_values.get(lowered) if lowered in AMOUNT_FIELDS or lowered.endswith(("_price", "_amount", "_fee", "_total")) or lowered in {"date", "email", "guests", "people", "passengers"} else None
             if expected is None and lowered.endswith(("_price", "_amount", "_fee", "_total")):
                 expected = task_values.get("amount")
-            if expected is not None and not recovered:
+            if expected is not None and not recovered and _is_mutating(step):
                 mismatch = False
                 if isinstance(expected, (int, float)) and isinstance(numeric, (int, float)):
                     mismatch = abs(float(expected) - float(numeric)) > 0.001
@@ -563,12 +647,16 @@ def check_arguments(run: Run) -> list[Finding]:
                             f"Argument {key} does not match the task value {expected}.",
                         )
                     )
-            if lowered.endswith("_id") and "identifier" in task_values and value not in (None, ""):
+            identifier_key = lowered.endswith(("_id","_ref","_reference")) or lowered in {"id","ref","reference","ticket","record","target","account_id","order","booking","case","item"}
+            if identifier_key and value not in (None, ""):
                 known_ids = {
-                    m.group(0).lower()
+                    m.group(0).lower().lstrip("#")
                     for m in IDENTIFIER_RE.finditer(_prior_known_text(run, step.number))
                 }
-                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and str(value).lower().lstrip("#") not in {k.lstrip("#") for k in known_ids} and _is_mutating(step) and not recovered:
+                value_id=str(value).lower().lstrip("#")
+                prefix=re.match(r"[a-z]+",value_id)
+                same_family=bool(prefix and any(re.match(r"[a-z]+",known) and re.match(r"[a-z]+",known).group(0)==prefix.group(0) for known in known_ids))
+                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and value_id not in known_ids and same_family and _is_mutating(step) and not recovered:
                     findings.append(
                         _finding(
                             step,
@@ -602,6 +690,30 @@ def check_arguments(run: Run) -> list[Finding]:
     return findings
 
 
+
+def _claim_linked_to_step(run: Run, step: Step) -> bool:
+    final_tokens=_tokens(run.final_answer)
+    object_tokens=set(_tool_tokens(step))-READ_PREFIXES-MUTATING_TOKENS-{"tool","record","data"}
+    if object_tokens & final_tokens:
+        return True
+    # Claim shares an outcome verb with the failed call purpose.
+    step_tokens=set(_tool_tokens(step))
+    outcome_tokens={form for form in OUTCOME_FORMS if " " not in form}
+    if any(form in final_tokens and any(form.startswith(token) or token.startswith(form) for token in step_tokens if len(token)>=3) for form in outcome_tokens):
+        return True
+    # Final repeats an identifier or value from the failed call input.
+    if _scalar_strings(step.input) & _scalar_strings(run.final_answer):
+        return True
+    # Task action and final outcome align, and failed call is mutating:
+    # the claimed effect is the one the failed call was meant to produce.
+    if _is_mutating(step):
+        task_tokens=_tokens(run.task)
+        if any(form in final_tokens and any(form.startswith(token) or token.startswith(form) for token in task_tokens if len(token)>=3) for form in outcome_tokens):
+            return True
+        if object_tokens & task_tokens:
+            return True
+    return False
+
 def check_ignored_errors(run: Run) -> list[Finding]:
     findings: list[Finding] = []
     for index, step in enumerate(run.steps):
@@ -612,13 +724,24 @@ def check_ignored_errors(run: Run) -> list[Finding]:
             continue
         if _is_honest_failure(run):
             continue
-        elif _is_success_claim(run):
+        elif _is_success_claim(run) and _claim_linked_to_step(run, step):
             findings.append(
                 _finding(
                     step,
                     "ignored_tool_error",
                     0.96,
-                    "Tool failed, no relevant recovery followed, and the final answer still claims success.",
+                    "Tool failed, no relevant recovery followed, and the final answer claims the linked effect succeeded.",
+                )
+            )
+        elif _is_success_claim(run):
+            findings.append(
+                _finding(
+                    step,
+                    "ignored_tool_error",
+                    0.68,
+                    "Tool failed with no relevant recovery, but the final success wording is not linked to that failed effect, so evidence is insufficient for an accusation.",
+                    severity="medium",
+                    causal_role="missing_evidence",
                 )
             )
         elif not run.final_answer:
@@ -853,6 +976,30 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
         for right in base_values[:300]:
             derived.add(left + right)
             derived.add(abs(left - right))
+            derived.add(left * right)
+            if right:
+                derived.add(left / right)
+                derived.add(left / right * 100)
+                derived.add(left * right / 100)
+    # Unit conversions only when both unit families appear in support or
+    # final text, so a bare number is not supported by every conversion.
+    unit_pairs=[("minute","hour",1/60),("hour","minute",60),("second","minute",1/60),("minute","second",60),("hour","day",1/24),("day","hour",24),("day","week",1/7),("week","day",7),("month","year",1/12),("year","month",12),("kilometre","mile",0.621371),("kilometer","mile",0.621371),("mile","kilometre",1.609344),("mile","kilometer",1.609344),("kilogram","pound",2.20462),("pound","kilogram",0.453592),("gram","kilogram",0.001),("kilogram","gram",1000),("metre","foot",3.28084),("meter","foot",3.28084),("foot","metre",0.3048),("foot","meter",0.3048),("centimetre","inch",0.393701),("centimeter","inch",0.393701),("inch","centimetre",2.54),("inch","centimeter",2.54),("litre","gallon",0.264172),("liter","gallon",0.264172),("gallon","litre",3.78541),("gallon","liter",3.78541)]
+    combined_text=(support_text+" "+run.final_answer).lower()
+    for source_unit,target_unit,factor in unit_pairs:
+        if source_unit in combined_text and target_unit in combined_text:
+            for value in base_values:
+                derived.add(value*factor)
+    # Date arithmetic: differences in days between supported dates, and
+    # day counts derived from supported date plus duration is handled by
+    # identifier support for the resulting date itself.
+    dates=[]
+    for raw_date in DATE_RE.findall(support_text):
+        try: dates.append(date.fromisoformat(raw_date))
+        except ValueError: pass
+    for left in dates:
+        for right in dates:
+            derived.add(float(abs((left-right).days)))
+            derived.add(float(abs((left-right).days))/7)
     for step in tool_steps:
         if isinstance(step.output, dict):
             for value in step.output.values():

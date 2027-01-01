@@ -10,13 +10,11 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 
-IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d{2,}[A-Z0-9_-]*\b")
+IDENTIFIER_RE = re.compile(r"\b[A-Z]{1,5}[-_]?\d+[A-Z0-9_-]*\b")
 NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?%?")
 NEGATION_RE = re.compile(r"\b(not|never|no|unable|could not|couldn't|failed|failure|denied|rejected|uncompleted|unsuccessful)\b", re.I)
 OUTCOME_RE = re.compile(
-    r"\b(?:is|was|are|were|has been|have been|had been)\s+(?:now\s+)?[a-z]+(?:ed|en)\b"
-    r"|(?:^|[.!]\s*)(?:[a-z]+[,\s]+){0,4}[a-z]+(?:ed|en)\b"
-    r"|\b(?:went through|all set|sorted|done|completed|successfully|confirmed)\b",
+    r"\b(?:activated|approved|assigned|booked|cancelled|canceled|charged|closed|completed|confirmed|created|deleted|delivered|dispatched|emailed|enrolled|finished|granted|issued|opened|paid|processed|published|refunded|registered|released|renewed|reserved|resolved|scheduled|sent|settled|shipped|submitted|transferred|updated|uploaded|withdrawn|ordered|purchased|invited|posted|applied|added|changed|edited|moved|started|stopped|accepted|rejected|subscribed|allocated|done|successfully|success|all set|went through|taken care of)\b",
     re.I,
 )
 

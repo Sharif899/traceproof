@@ -125,6 +125,14 @@ def build_ledger(run: Run) -> dict[str, Any]:
             effects.append(Effect(step.number, step.name, "mutating" if mutating else "read", "unknown", None))
 
     claims = extract_claims(run.final_answer)
+    load_check={
+        "task_found": bool(run.task.strip()),
+        "final_answer_found": bool(run.final_answer.strip()),
+        "steps": len(run.steps),
+        "tool_calls": sum(1 for step in run.steps if step.kind=="tool"),
+        "errors": sum(1 for step in run.steps if _is_error(step)),
+        "warnings": [name+" missing" for name,found in (("task",bool(run.task.strip())),("final_answer",bool(run.final_answer.strip())),("tool_calls",any(step.kind=="tool" for step in run.steps))) if not found],
+    }
     tainted = [entry for entry in provenance.values() if entry.tainted]
     return {
         "constraints": [asdict(item) for item in constraints],
@@ -132,6 +140,7 @@ def build_ledger(run: Run) -> dict[str, Any]:
         "tainted_values": [asdict(item) for item in tainted],
         "effects": [asdict(item) for item in effects],
         "claims": [claim.to_dict() for claim in claims],
+        "load_check": load_check,
         "disprover": {
             "recovered_failures": [
                 {"step": item.step, "recovered_by": item.recovered_by}

@@ -28,6 +28,7 @@ STEP_KEYS = (
     "turns",
     "observations",
     "nodes",
+    "rows",
 )
 MAX_FILE_BYTES = 20_000_000
 MAX_STEPS = 50_000
@@ -237,7 +238,7 @@ def _step_from(raw: Any, source_path: str) -> Step:
     input_value = _parse_json_value(input_value)
     output_value = _first(
         merged,
-        ("output", "outputs", "result", "response", "observation", "tool_output", "content", "return_value"),
+        ("output", "outputs", "result", "response", "observation", "tool_output", "content", "return_value", "text", "message", "body"),
     )
     output_value = _parse_json_value(output_value)
     error = _error_text(_first(merged, ("error", "error_message", "exception", "failure", "error_type"), ""))
@@ -484,7 +485,10 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
     else:
         raise ValueError("Run data must be a JSON object, JSON array, or JSON lines file")
 
-    steps = _order_and_number(_flatten_steps(raw_steps, base_path))
+    flat_steps = _flatten_steps(raw_steps, base_path)
+    # Header and root span records carry task metadata, not display steps.
+    flat_steps = [step for step in flat_steps if not (step.kind in {"header", "root"} or step.name.lower() in {"run_header", "agent_run", "root_span"})]
+    steps = _order_and_number(flat_steps)
 
     metadata: dict[str, Any] = {}
     if isinstance(container.get("metadata"), dict):
@@ -506,6 +510,23 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
             metadata[key] = container[key]
 
     task = _as_text(_first(container, ("task", "instruction", "prompt", "goal", "user_request", "query"), ""))
+    if not task and isinstance(container.get("metadata"), dict):
+        task = _as_text(_first(container["metadata"], ("task", "instruction", "prompt", "goal", "user_request", "query"), ""))
+    if not task:
+        for raw_step in raw_steps:
+            if isinstance(raw_step, dict):
+                attrs = _attributes(raw_step)
+                task = _as_text(_first(attrs, ("task", "instruction", "prompt", "goal", "user_request", "query"), ""))
+                if not task and isinstance(raw_step.get("events"), list):
+                    for event in raw_step["events"]:
+                        if isinstance(event, dict):
+                            event_attrs = _attributes(event)
+                            if "task" in str(event.get("name", "")).lower() or "user" in str(event.get("name", "")).lower():
+                                task = _as_text(_first(event_attrs, ("text", "task", "prompt", "message"), ""))
+                                if task:
+                                    break
+                if task:
+                    break
     if not task:
         for step in steps:
             if step.kind == "user" and step.output:
@@ -515,8 +536,10 @@ def run_from_data(data: Any, source_shape: str = "json") -> Run:
                 task = _as_text(step.input)
                 break
     final_answer = _as_text(
-        _first(container, ("final_answer", "final", "answer", "final_result", "final_response"), "")
+        _first(container, ("final_answer", "final", "answer", "final_result", "final_response", "response", "completion", "output_text"), "")
     )
+    if not final_answer and isinstance(container.get("metadata"), dict):
+        final_answer = _as_text(_first(container["metadata"], ("final_answer", "final", "answer", "final_result", "final_response", "response"), ""))
     if not final_answer and isinstance(container.get("result"), (str, int, float)):
         final_answer = _as_text(container["result"])
     if not final_answer:
