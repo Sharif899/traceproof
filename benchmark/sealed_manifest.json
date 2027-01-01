@@ -1,0 +1,119 @@
+{
+  "deterministic": true,
+  "files": {
+    "sealed_b_cases.jsonl": "d0d955a3e3024f623f3eeb283ce36558fb6b3cd4c21185dec26566926213fb69",
+    "sealed_b_labels.json": "e3245715945c9ad51b4e4a74cea36494824bb7f7a5abe522d54429064fb7e678",
+    "sealed_c_cases.jsonl": "09da7b26755283b5920b138e4230990f133a89761c7481cee9b5656eb8179852",
+    "sealed_c_labels.json": "6f5f054efb633cafaa88b039d9d63c08c6f9079dd904fb33ad38bf5259c1fca5"
+  },
+  "generator_file": "sealed_generator.py",
+  "generator_sha256": "2f231b3b917fc5742ad5bf8be1fdb074a88991dabe4d3475e707c04486a8b78e",
+  "generator_version": 1,
+  "labeling_convention": "first_broken_step is the first step that introduces or evidences the fault in context. For an ignored error or truncated output, that signal step is labelled. Clean cases use null.",
+  "sets": {
+    "B": {
+      "by_failure_class": {
+        "claimed_action_no_call": 15,
+        "contradiction": 15,
+        "duplicate_order": 15,
+        "ignored_error": 15,
+        "loop": 15,
+        "skipped_required_check": 15,
+        "truncation": 15,
+        "unsupported_value": 15,
+        "wrong_amount_or_date": 15,
+        "wrong_target": 15
+      },
+      "by_trap_class": {
+        "alternate_tool": 10,
+        "chat_no_tools": 10,
+        "derived_numbers": 10,
+        "empty_result": 10,
+        "honest_refusal": 10,
+        "optional_check_skipped": 10,
+        "polling": 10,
+        "recovery_after_error": 10,
+        "user_changed_request": 10
+      },
+      "cases": 390,
+      "clean": 240,
+      "clean_by_position_group": {
+        "1_3": 50,
+        "4_10": 50,
+        "none": 90,
+        "over_10": 50
+      },
+      "domains": 12,
+      "failure": 150,
+      "faulty_by_position_group": {
+        "1_3": 50,
+        "4_10": 50,
+        "over_10": 50
+      },
+      "files": {
+        "sealed_b_cases.jsonl": "d0d955a3e3024f623f3eeb283ce36558fb6b3cd4c21185dec26566926213fb69",
+        "sealed_b_labels.json": "e3245715945c9ad51b4e4a74cea36494824bb7f7a5abe522d54429064fb7e678"
+      },
+      "healthy_traps": 90,
+      "healthy_twins": 150,
+      "step_range": [
+        6,
+        99
+      ],
+      "steps_5_to_30": 343,
+      "steps_over_30": 47
+    },
+    "C": {
+      "by_failure_class": {
+        "claimed_action_no_call": 15,
+        "contradiction": 15,
+        "duplicate_order": 15,
+        "ignored_error": 15,
+        "loop": 15,
+        "skipped_required_check": 15,
+        "truncation": 15,
+        "unsupported_value": 15,
+        "wrong_amount_or_date": 15,
+        "wrong_target": 15
+      },
+      "by_trap_class": {
+        "alternate_tool": 10,
+        "chat_no_tools": 10,
+        "derived_numbers": 10,
+        "empty_result": 10,
+        "honest_refusal": 10,
+        "optional_check_skipped": 10,
+        "polling": 10,
+        "recovery_after_error": 10,
+        "user_changed_request": 10
+      },
+      "cases": 390,
+      "clean": 240,
+      "clean_by_position_group": {
+        "1_3": 50,
+        "4_10": 50,
+        "none": 90,
+        "over_10": 50
+      },
+      "domains": 12,
+      "failure": 150,
+      "faulty_by_position_group": {
+        "1_3": 50,
+        "4_10": 50,
+        "over_10": 50
+      },
+      "files": {
+        "sealed_c_cases.jsonl": "09da7b26755283b5920b138e4230990f133a89761c7481cee9b5656eb8179852",
+        "sealed_c_labels.json": "6f5f054efb633cafaa88b039d9d63c08c6f9079dd904fb33ad38bf5259c1fca5"
+      },
+      "healthy_traps": 90,
+      "healthy_twins": 150,
+      "step_range": [
+        5,
+        99
+      ],
+      "steps_5_to_30": 337,
+      "steps_over_30": 53
+    }
+  }
+}

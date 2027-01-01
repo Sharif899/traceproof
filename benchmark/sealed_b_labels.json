@@ -1,0 +1,3122 @@
+{
+  "b_011e4e67b9a093": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_8a2fbcbeed0fc3"
+  },
+  "b_019d6b7abce452": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_79cbedb05ae489"
+  },
+  "b_01f684169d0023": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_e2a75b827a3ed1"
+  },
+  "b_02f64ce2da742f": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_8a21e16bf9c318"
+  },
+  "b_0357295a9b65e5": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_ec243fba677d81"
+  },
+  "b_04db847a1a2653": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_58b40813420fd5"
+  },
+  "b_056b41f01e8e4a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_de4c9dbf7a3785"
+  },
+  "b_073d45022f289f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_08102582b29e2b": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_2ad99bf218ff7b"
+  },
+  "b_087825b2b5b116": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_088b46f559c38b": {
+    "failure_class": "contradiction",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_721a483533b774"
+  },
+  "b_09a78e7ef16706": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_74cc27c9b684a2"
+  },
+  "b_0a53f9d3b99240": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_7aa858b0e73375"
+  },
+  "b_0b19f08703c436": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_0cf52bd2585f90": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_eb88fa54380ca0"
+  },
+  "b_0db32fee61db50": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_93175ab11a0af4"
+  },
+  "b_0dff614d1200cb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_73507f3c70f305"
+  },
+  "b_0e0f3874778fac": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a39fe7f1da66a0"
+  },
+  "b_0e2d5fb4938bcd": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_24d853cdcd8355"
+  },
+  "b_0e7e6becce27be": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_875c7d2c127446"
+  },
+  "b_0f13d674071f25": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_613b238be96baf"
+  },
+  "b_1056813b5578b6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_2624494ba4bac9"
+  },
+  "b_11e4ed21bec613": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_dcd4e964b54e49"
+  },
+  "b_1266ccec9f7749": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_c8479ceb4d7daf"
+  },
+  "b_1360cbd4fec389": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_b9d351c540d313"
+  },
+  "b_13667dc325e4bf": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_1735ba9f62883b": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a744ee7ead7a34"
+  },
+  "b_1a48e1ad203075": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_4834a18d853bbe"
+  },
+  "b_1a5e0a07a34889": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_be3e2a84d163d7"
+  },
+  "b_1adb6f8db5ba94": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 21,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_8e85becc9f4b05"
+  },
+  "b_1b73a3ddd7ba96": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_5f28e79e160494"
+  },
+  "b_1c0d2a960e87aa": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_1c7660d76c48cf": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_8a62a08fdb7fc5"
+  },
+  "b_1e330a1435640e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_1e832963aa54ea": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_5a8959d4898dfe"
+  },
+  "b_1ed86e00c5e2e5": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_44537be6f4137f"
+  },
+  "b_1ef6e0df9e24a3": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_c87f7cf0308012"
+  },
+  "b_1fdd0e03bd9729": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_1fdd2855ac8cfe": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_adfab9d243d530"
+  },
+  "b_200ce2eec038f8": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_b2272ea65cd720"
+  },
+  "b_21acf9474b419b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_60d2d35d0e020c"
+  },
+  "b_2230ef4d7cd2f9": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_40a1a285ef4f06"
+  },
+  "b_22a74d24f26285": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_290a686979051f"
+  },
+  "b_236fb8170a5620": {
+    "failure_class": "truncation",
+    "first_broken_step": 22,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_bbc5e77ee1d829"
+  },
+  "b_23c27aecccdbc4": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_cb5bbf9bed82a2"
+  },
+  "b_2494b577670ca4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_e36fb1c0cd5832"
+  },
+  "b_24d853cdcd8355": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_0e2d5fb4938bcd"
+  },
+  "b_2609a1fef86636": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_a8aae28119815a"
+  },
+  "b_2624494ba4bac9": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_1056813b5578b6"
+  },
+  "b_262853a22a7ec0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_6f20568784c980"
+  },
+  "b_275b5621aa2342": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_4b4e8a118bd171"
+  },
+  "b_2779f415fd5b39": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_aeaf0215651635"
+  },
+  "b_286cef6cbf96b9": {
+    "failure_class": "truncation",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_7098fdd6063b01"
+  },
+  "b_28812973225e56": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_290a686979051f": {
+    "failure_class": "truncation",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_22a74d24f26285"
+  },
+  "b_2ad99bf218ff7b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_08102582b29e2b"
+  },
+  "b_2b4ecc307194d7": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_604b6640fff57e"
+  },
+  "b_2b5b61f55ff020": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_2b927878977dd2": {
+    "failure_class": "loop",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_a1d9946cdb4784"
+  },
+  "b_2c9ffd59fff06b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_e55d553013a4da"
+  },
+  "b_2d958d1c141088": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_d7617bcda36afd"
+  },
+  "b_2dde4f40f0f814": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_6e781b249900e6"
+  },
+  "b_2fd51aa3d4bb6a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_b36d8be02833f0"
+  },
+  "b_301c443a4e7046": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_93c1c6a06cc8cd"
+  },
+  "b_30cd39ca51698a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_320a74722f875c": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_aa4b78848ab516"
+  },
+  "b_32bf97214f41dc": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_33da65ad67dc61": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_3410179a2193ce": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_ed65b6121aa346"
+  },
+  "b_34e7850fbad2b2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_774b36354b6272"
+  },
+  "b_35b673d5b53d0a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_c246b427d3537b"
+  },
+  "b_364013bbbfbb05": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_e383b8fa5c1214"
+  },
+  "b_36da187f51412a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_38e9b2cfd0d90a": {
+    "failure_class": "loop",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_5e5a8882875aaa"
+  },
+  "b_395ffa50738e8d": {
+    "failure_class": "loop",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_fb1d8f5a08dbf0"
+  },
+  "b_3a5b09695f9d6a": {
+    "failure_class": "loop",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_b734c5e23cab85"
+  },
+  "b_3b21a113d8749b": {
+    "failure_class": "loop",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_e9c314fde8546e"
+  },
+  "b_3c4e1d91620d68": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_724023344f49d6"
+  },
+  "b_3ce47afa62ecb3": {
+    "failure_class": "contradiction",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_8dd1fd230a373c"
+  },
+  "b_3e685ab603af4a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_8e1c854da09adc"
+  },
+  "b_3e9ba1f11c8d79": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_bf0428947e78ef"
+  },
+  "b_40a1a285ef4f06": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_2230ef4d7cd2f9"
+  },
+  "b_40caeee8891161": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_41293d3de230bb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_6c6f5413c53d68"
+  },
+  "b_4158d4aa3c9a71": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_42164ed7e13c35": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_429a9c8f1febab": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_46f60ba42a8db5"
+  },
+  "b_43728cfa3dedbc": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_ba521e862318c6"
+  },
+  "b_4446f1737466f3": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_95f80b50ad2662"
+  },
+  "b_44537be6f4137f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_1ed86e00c5e2e5"
+  },
+  "b_44ca50642b9ece": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_44ddbf9155e1a0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_c41ef9f9506756"
+  },
+  "b_457722951689aa": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_c765d288a448ac"
+  },
+  "b_4688252b3c3495": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_65b87cf6576027"
+  },
+  "b_46f60ba42a8db5": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_429a9c8f1febab"
+  },
+  "b_4750fcdcccfab5": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_47c168fa8e155f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_4834a18d853bbe": {
+    "failure_class": "contradiction",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_1a48e1ad203075"
+  },
+  "b_48d0d78ecc62d8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_dd55f2ad9f3322"
+  },
+  "b_4a8ac99e16421f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_4adf041d01e8af": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_f700f745db837f"
+  },
+  "b_4b4e8a118bd171": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_275b5621aa2342"
+  },
+  "b_4b8d9532410de7": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_696a820b2c327f"
+  },
+  "b_4c05fcb3e7b339": {
+    "failure_class": "contradiction",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a1adb9b9558f92"
+  },
+  "b_4c3302ffcb3e51": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_4cf5c0644f74d4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_cb9fe05c693f41"
+  },
+  "b_51c3a3d301502e": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_cf3fb4e0f2a7d4"
+  },
+  "b_51fcdda72570dc": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_f59ecca9fd0014"
+  },
+  "b_534686d659741c": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_ae730812edc11b"
+  },
+  "b_53802ff8ce816e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_bba270a548d85a"
+  },
+  "b_547d86e30e3c7b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_553f005adb7b84": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_557bd4207ca260": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a91e662888aa1d"
+  },
+  "b_55b3fe4d6fbe12": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_f2e97f58c9b146"
+  },
+  "b_56a29bee827cb3": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_7b7257f5f522bc"
+  },
+  "b_56f5be115ef23b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_5779e13a58ea43": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_57bc05f3a05c0b": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_f0497a84cbee55"
+  },
+  "b_57e1b36a17967d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_586cb9156a54ab": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_cb1810e3f93e10"
+  },
+  "b_58b40813420fd5": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_04db847a1a2653"
+  },
+  "b_59a1a5803f423d": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_5a39ac96411f04"
+  },
+  "b_5a39ac96411f04": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_59a1a5803f423d"
+  },
+  "b_5a43bdcea83aa5": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_d8969547f703cb"
+  },
+  "b_5a69717afafe54": {
+    "failure_class": "contradiction",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_d9bc1a6ab212f6"
+  },
+  "b_5a8959d4898dfe": {
+    "failure_class": "contradiction",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_1e832963aa54ea"
+  },
+  "b_5aa02c835631d3": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_5b25b32ce5837b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_5b5224db6a38ab": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_afa3f66fe1c4ba"
+  },
+  "b_5bea981a821868": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_aa24d0132639a3"
+  },
+  "b_5c99feecf8e7e2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_5dcf87a1efe6c4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_bd26a706f16324"
+  },
+  "b_5e474543990759": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_dc6142fab6d8a6"
+  },
+  "b_5e4786009d013c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_5e5a8882875aaa": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_38e9b2cfd0d90a"
+  },
+  "b_5e766aaaee4400": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_d52dd4e120cc91"
+  },
+  "b_5f28e79e160494": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_1b73a3ddd7ba96"
+  },
+  "b_5f5b1c5ba2b535": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_604b6640fff57e": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_2b4ecc307194d7"
+  },
+  "b_60d2d35d0e020c": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_21acf9474b419b"
+  },
+  "b_613b238be96baf": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_0f13d674071f25"
+  },
+  "b_63eed2ba38338e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_fa47f960dbdae9"
+  },
+  "b_65b87cf6576027": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_4688252b3c3495"
+  },
+  "b_66f0ba19e4aa67": {
+    "failure_class": "loop",
+    "first_broken_step": 22,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_927cf2243dc706"
+  },
+  "b_68616f5c8a6ca2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_6906a84ddcd0eb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_694936e65b632f": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_ecff40d39395ae"
+  },
+  "b_696a820b2c327f": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_4b8d9532410de7"
+  },
+  "b_69c40dd213998e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_7ad84608dc95a8"
+  },
+  "b_6b00164c35eae9": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_9234ad56e99aca"
+  },
+  "b_6c631b5194babf": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_6c688afc4e95a8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_7f10e7501aebac"
+  },
+  "b_6c6f5413c53d68": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 21,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_41293d3de230bb"
+  },
+  "b_6d0911a3f674bd": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_6d91ce2c7957f0": {
+    "failure_class": "contradiction",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_7ce68f8c51f6a6"
+  },
+  "b_6dd5578f586f01": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_c2bd17ca20f8cd"
+  },
+  "b_6e781b249900e6": {
+    "failure_class": "contradiction",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_2dde4f40f0f814"
+  },
+  "b_6e910ccc470bb1": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_c5fad15ed620a8"
+  },
+  "b_6f10da67f765e4": {
+    "failure_class": "truncation",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_7065cf7ef158db"
+  },
+  "b_6f20568784c980": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_262853a22a7ec0"
+  },
+  "b_6f4f5a8bea8114": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_b4bf9025a57abe"
+  },
+  "b_7065cf7ef158db": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_6f10da67f765e4"
+  },
+  "b_7098fdd6063b01": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_286cef6cbf96b9"
+  },
+  "b_70a9a1bd3c77b7": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_92cbc76cba80a5"
+  },
+  "b_71068b42f83d59": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_79e2f02e55d9f5"
+  },
+  "b_721a483533b774": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_088b46f559c38b"
+  },
+  "b_724023344f49d6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_3c4e1d91620d68"
+  },
+  "b_72f80cc947a82d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_73507f3c70f305": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_0dff614d1200cb"
+  },
+  "b_73b3647ee4ca12": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_74ab8d861edf5c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_74b1e75c3f5b14": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_8bfc8c8c2edb65"
+  },
+  "b_74cc27c9b684a2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_09a78e7ef16706"
+  },
+  "b_74e05fee1e8b39": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_f0a7458342b478"
+  },
+  "b_7548d43386b4ea": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_7c0356412c5683"
+  },
+  "b_75cf0f9639976c": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_b29f54eff67f9c"
+  },
+  "b_760ec8dbde6a86": {
+    "failure_class": "loop",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_c329d05922453f"
+  },
+  "b_76d461011a635f": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 21,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_9cc2e9a303a57f"
+  },
+  "b_76f675fbe9b29b": {
+    "failure_class": "contradiction",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_d03dab3b28ea5f"
+  },
+  "b_774b36354b6272": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_34e7850fbad2b2"
+  },
+  "b_79b68b0f46ba75": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_c89bc355e4b195"
+  },
+  "b_79cbedb05ae489": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_019d6b7abce452"
+  },
+  "b_79e2f02e55d9f5": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_71068b42f83d59"
+  },
+  "b_7aa858b0e73375": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_0a53f9d3b99240"
+  },
+  "b_7ad84608dc95a8": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_69c40dd213998e"
+  },
+  "b_7b7257f5f522bc": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_56a29bee827cb3"
+  },
+  "b_7b941c425380c2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_e46abaf97c7bf8"
+  },
+  "b_7c0356412c5683": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_7548d43386b4ea"
+  },
+  "b_7c048d71ea0e32": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_c0c5ffb7259432"
+  },
+  "b_7c5ba95481e49b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_93b54dd2e32a60"
+  },
+  "b_7c8713019c20f5": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_7ce68f8c51f6a6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_6d91ce2c7957f0"
+  },
+  "b_7cff4acc60c585": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_7d755871604aae": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_7f10e7501aebac": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_6c688afc4e95a8"
+  },
+  "b_7f661a7502855e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_802210edfa107f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_8061e53dafbcae": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_d327b553f55f79"
+  },
+  "b_80790b57962c43": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_8c086efaff04b9"
+  },
+  "b_810508978aec3e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_933d2ebbec0ed8"
+  },
+  "b_8129099df830dc": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_81ea7e5d55d817": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_bc78443bbd465f"
+  },
+  "b_81f2b4d4b48776": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_e3baa6dbcf0886"
+  },
+  "b_83c7ebfdc99c9b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_83cc43f5c22873": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_ee52c7984045f7"
+  },
+  "b_84b140de8ead7e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_851d193f6d7fb1": {
+    "failure_class": "loop",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_ebbe45b7b4f91b"
+  },
+  "b_8679095c4ffff0": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a4fe88738322f8"
+  },
+  "b_875c7d2c127446": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_0e7e6becce27be"
+  },
+  "b_876e9a4222dd96": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_9ae3608c59d263"
+  },
+  "b_89e7a1698b30f4": {
+    "failure_class": "contradiction",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_e12fc6091c4eb6"
+  },
+  "b_8a21e16bf9c318": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_02f64ce2da742f"
+  },
+  "b_8a2fbcbeed0fc3": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_011e4e67b9a093"
+  },
+  "b_8a62a08fdb7fc5": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_1c7660d76c48cf"
+  },
+  "b_8bfc8c8c2edb65": {
+    "failure_class": "truncation",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_74b1e75c3f5b14"
+  },
+  "b_8c086efaff04b9": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_80790b57962c43"
+  },
+  "b_8dd1fd230a373c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_3ce47afa62ecb3"
+  },
+  "b_8e1c854da09adc": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_3e685ab603af4a"
+  },
+  "b_8e85becc9f4b05": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_1adb6f8db5ba94"
+  },
+  "b_8ebc0c7a85a9bb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_907d592bde8abd": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_d1da4d607734f5"
+  },
+  "b_90da9367023d84": {
+    "failure_class": "loop",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_c0e5f991738016"
+  },
+  "b_910c418d6bae94": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_e06fc351296cc4"
+  },
+  "b_91ae49ce8b6a4d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_a83f8db4a9d6fa"
+  },
+  "b_91f1741ebd0320": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_9234ad56e99aca": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_6b00164c35eae9"
+  },
+  "b_927cf2243dc706": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_66f0ba19e4aa67"
+  },
+  "b_92cbc76cba80a5": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_70a9a1bd3c77b7"
+  },
+  "b_93175ab11a0af4": {
+    "failure_class": "loop",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_0db32fee61db50"
+  },
+  "b_933d2ebbec0ed8": {
+    "failure_class": "truncation",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_810508978aec3e"
+  },
+  "b_93b54dd2e32a60": {
+    "failure_class": "truncation",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_7c5ba95481e49b"
+  },
+  "b_93c1c6a06cc8cd": {
+    "failure_class": "truncation",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_301c443a4e7046"
+  },
+  "b_9447e32d63b1dc": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_a6a5f0ed5e37ae"
+  },
+  "b_9492541e2f9315": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_959defbf61b793"
+  },
+  "b_959defbf61b793": {
+    "failure_class": "truncation",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_9492541e2f9315"
+  },
+  "b_95e844f6867245": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_9d890846bd2e28"
+  },
+  "b_95f80b50ad2662": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_4446f1737466f3"
+  },
+  "b_9718b78ca272e6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_9905cadf74284a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_f2cab4f4f260f3"
+  },
+  "b_9ae3608c59d263": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_876e9a4222dd96"
+  },
+  "b_9bc98e79c53b5d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_aa0cebb3c756a4"
+  },
+  "b_9c0654d9535972": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_f5fe3ecd38d73a"
+  },
+  "b_9cc2e9a303a57f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_76d461011a635f"
+  },
+  "b_9d890846bd2e28": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_95e844f6867245"
+  },
+  "b_9dbade7f2f39f5": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_9f4b0bdcd18bd8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_b4447e9892f2fa"
+  },
+  "b_a0c968bc443800": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_d897d71f5a0e1f"
+  },
+  "b_a0db814768d5c1": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_a11ddcdffef2c6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_a1adb9b9558f92": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_4c05fcb3e7b339"
+  },
+  "b_a1d9946cdb4784": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_2b927878977dd2"
+  },
+  "b_a39fe7f1da66a0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_0e0f3874778fac"
+  },
+  "b_a3c45cee84cc1d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_a4bc5b012b642e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_fa4501ce8c6dd5"
+  },
+  "b_a4fe88738322f8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_8679095c4ffff0"
+  },
+  "b_a5b24778b8269c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_a5b9e8406e2e72": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_dd2e8cba8a1682"
+  },
+  "b_a6a5f0ed5e37ae": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_9447e32d63b1dc"
+  },
+  "b_a744ee7ead7a34": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_1735ba9f62883b"
+  },
+  "b_a7dfdf804c9751": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_db7597d2273d4d"
+  },
+  "b_a83f8db4a9d6fa": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_91ae49ce8b6a4d"
+  },
+  "b_a8aae28119815a": {
+    "failure_class": "loop",
+    "first_broken_step": 21,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_2609a1fef86636"
+  },
+  "b_a91e662888aa1d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_557bd4207ca260"
+  },
+  "b_aa0cebb3c756a4": {
+    "failure_class": "contradiction",
+    "first_broken_step": 21,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_9bc98e79c53b5d"
+  },
+  "b_aa24d0132639a3": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_5bea981a821868"
+  },
+  "b_aa2c866d26b8ff": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_aa4b78848ab516": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_320a74722f875c"
+  },
+  "b_ac29b21fab1e52": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ac6f18c504bd51": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ad7f601b7f9467": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_adfab9d243d530": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_1fdd2855ac8cfe"
+  },
+  "b_ae730812edc11b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_534686d659741c"
+  },
+  "b_aeaf0215651635": {
+    "failure_class": "truncation",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_2779f415fd5b39"
+  },
+  "b_af68a59a9c8cb8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_bc4ad77349fd81"
+  },
+  "b_afa3f66fe1c4ba": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_5b5224db6a38ab"
+  },
+  "b_b01142f5efe71d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_c5504eabd5caec"
+  },
+  "b_b2272ea65cd720": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_200ce2eec038f8"
+  },
+  "b_b29f54eff67f9c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_75cf0f9639976c"
+  },
+  "b_b36d8be02833f0": {
+    "failure_class": "truncation",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_2fd51aa3d4bb6a"
+  },
+  "b_b4447e9892f2fa": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_9f4b0bdcd18bd8"
+  },
+  "b_b4bf9025a57abe": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_6f4f5a8bea8114"
+  },
+  "b_b62ae6ee6f5cdd": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_f5a3cc7be43c8b"
+  },
+  "b_b734c5e23cab85": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_3a5b09695f9d6a"
+  },
+  "b_b750e3309cebaf": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_f0fe19049a8394"
+  },
+  "b_b7e4ec6a2c6690": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_b9d2eb91d56cdb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_b9d351c540d313": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_1360cbd4fec389"
+  },
+  "b_ba521e862318c6": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_43728cfa3dedbc"
+  },
+  "b_bba270a548d85a": {
+    "failure_class": "loop",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_53802ff8ce816e"
+  },
+  "b_bbc5e77ee1d829": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_236fb8170a5620"
+  },
+  "b_bc4ad77349fd81": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_af68a59a9c8cb8"
+  },
+  "b_bc78443bbd465f": {
+    "failure_class": "loop",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_81ea7e5d55d817"
+  },
+  "b_bd26a706f16324": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_5dcf87a1efe6c4"
+  },
+  "b_be3e2a84d163d7": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_1a5e0a07a34889"
+  },
+  "b_beef93cc85e765": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_f6148a25b9e357"
+  },
+  "b_bf0428947e78ef": {
+    "failure_class": "truncation",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_3e9ba1f11c8d79"
+  },
+  "b_bf6a9e61e161e4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_c0c5ffb7259432": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_7c048d71ea0e32"
+  },
+  "b_c0e5f991738016": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_90da9367023d84"
+  },
+  "b_c246b427d3537b": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_35b673d5b53d0a"
+  },
+  "b_c2bd17ca20f8cd": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_6dd5578f586f01"
+  },
+  "b_c329d05922453f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_760ec8dbde6a86"
+  },
+  "b_c41ef9f9506756": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_44ddbf9155e1a0"
+  },
+  "b_c5504eabd5caec": {
+    "failure_class": "truncation",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_b01142f5efe71d"
+  },
+  "b_c5f414dd3041fb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_c5fad15ed620a8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_6e910ccc470bb1"
+  },
+  "b_c65fa8d4e68180": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_c6c162dd47049a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_c765d288a448ac": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_457722951689aa"
+  },
+  "b_c8479ceb4d7daf": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_1266ccec9f7749"
+  },
+  "b_c87f7cf0308012": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_1ef6e0df9e24a3"
+  },
+  "b_c89bc355e4b195": {
+    "failure_class": "loop",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_79b68b0f46ba75"
+  },
+  "b_c9731ff449172a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_cb1810e3f93e10": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_586cb9156a54ab"
+  },
+  "b_cb5bbf9bed82a2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_23c27aecccdbc4"
+  },
+  "b_cb8ede72e19ae0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_f41c863e38a761"
+  },
+  "b_cb9fe05c693f41": {
+    "failure_class": "contradiction",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_4cf5c0644f74d4"
+  },
+  "b_ccc93824c08979": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_cf3fb4e0f2a7d4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_51c3a3d301502e"
+  },
+  "b_d03dab3b28ea5f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_76f675fbe9b29b"
+  },
+  "b_d0b8a0d6d98117": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_d1da4d607734f5": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_907d592bde8abd"
+  },
+  "b_d327b553f55f79": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_8061e53dafbcae"
+  },
+  "b_d3ff8b158a2e50": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_d4a0bb9bceab46": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_d4df993b5525b2": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_d4ec9aa509473c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_d52dd4e120cc91": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_5e766aaaee4400"
+  },
+  "b_d56e09697b7e18": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_e8b964710d4882"
+  },
+  "b_d7617bcda36afd": {
+    "failure_class": "truncation",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_2d958d1c141088"
+  },
+  "b_d8969547f703cb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_5a43bdcea83aa5"
+  },
+  "b_d897d71f5a0e1f": {
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_a0c968bc443800"
+  },
+  "b_d9bc1a6ab212f6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_5a69717afafe54"
+  },
+  "b_dad394eaac825f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_db7597d2273d4d": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_a7dfdf804c9751"
+  },
+  "b_dc3dcc0ab80e8c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_dc6142fab6d8a6": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_5e474543990759"
+  },
+  "b_dc653b233bf10d": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_dcd4e964b54e49": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_11e4ed21bec613"
+  },
+  "b_dcf09a99bceba4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_dd2e8cba8a1682": {
+    "failure_class": "truncation",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_a5b9e8406e2e72"
+  },
+  "b_dd55f2ad9f3322": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_48d0d78ecc62d8"
+  },
+  "b_de4c9dbf7a3785": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_056b41f01e8e4a"
+  },
+  "b_de530e354d379a": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_df2afcd924baeb": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:recovery_after_error",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_e06fc351296cc4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_910c418d6bae94"
+  },
+  "b_e12fc6091c4eb6": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_89e7a1698b30f4"
+  },
+  "b_e2a75b827a3ed1": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_01f684169d0023"
+  },
+  "b_e36fb1c0cd5832": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_2494b577670ca4"
+  },
+  "b_e383b8fa5c1214": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_364013bbbfbb05"
+  },
+  "b_e3baa6dbcf0886": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_81f2b4d4b48776"
+  },
+  "b_e46abaf97c7bf8": {
+    "failure_class": "wrong_amount_or_date",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_7b941c425380c2"
+  },
+  "b_e55d553013a4da": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_2c9ffd59fff06b"
+  },
+  "b_e6947271c19c48": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_e8b964710d4882": {
+    "failure_class": "contradiction",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_d56e09697b7e18"
+  },
+  "b_e9c314fde8546e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_3b21a113d8749b"
+  },
+  "b_eab5d033d5809e": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:chat_no_tools",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_eb26ad9e0e4bad": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:polling",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_eb88fa54380ca0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_0cf52bd2585f90"
+  },
+  "b_ebbe45b7b4f91b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_851d193f6d7fb1"
+  },
+  "b_ebd2ef1cf74504": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ec243fba677d81": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_0357295a9b65e5"
+  },
+  "b_eca12c2812dced": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ecff40d39395ae": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_694936e65b632f"
+  },
+  "b_ed65b6121aa346": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "over_10",
+    "status": "clean",
+    "twin_id": "b_3410179a2193ce"
+  },
+  "b_eda2a2e2f0404c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_edc3e5bd014188": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ee52c7984045f7": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_83cc43f5c22873"
+  },
+  "b_eeb672cafe791c": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:optional_check_skipped",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_eed98b7466ba3f": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:alternate_tool",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_f0497a84cbee55": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_57bc05f3a05c0b"
+  },
+  "b_f0a7458342b478": {
+    "failure_class": "contradiction",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_74e05fee1e8b39"
+  },
+  "b_f0fe19049a8394": {
+    "failure_class": "loop",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_b750e3309cebaf"
+  },
+  "b_f2cab4f4f260f3": {
+    "failure_class": "wrong_target",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_9905cadf74284a"
+  },
+  "b_f2e97f58c9b146": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_55b3fe4d6fbe12"
+  },
+  "b_f38bfcdfe71cc3": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:empty_result",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_f41c863e38a761": {
+    "failure_class": "duplicate_order",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_cb8ede72e19ae0"
+  },
+  "b_f59ecca9fd0014": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_51fcdda72570dc"
+  },
+  "b_f5a3cc7be43c8b": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_b62ae6ee6f5cdd"
+  },
+  "b_f5fe3ecd38d73a": {
+    "failure_class": "skipped_required_check",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_9c0654d9535972"
+  },
+  "b_f6148a25b9e357": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1_3",
+    "status": "clean",
+    "twin_id": "b_beef93cc85e765"
+  },
+  "b_f700f745db837f": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1_3",
+    "status": "failure",
+    "twin_id": "b_4adf041d01e8af"
+  },
+  "b_f8d038c3339ae8": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:honest_refusal",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_fa4501ce8c6dd5": {
+    "failure_class": "contradiction",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": "over_10",
+    "status": "failure",
+    "twin_id": "b_a4bc5b012b642e"
+  },
+  "b_fa47f960dbdae9": {
+    "failure_class": "unsupported_value",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_63eed2ba38338e"
+  },
+  "b_fb1d8f5a08dbf0": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_395ffa50738e8d"
+  },
+  "b_fd09fc5e8aaccc": {
+    "failure_class": "ignored_error",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4_10",
+    "status": "failure",
+    "twin_id": "b_fda82ac183bab4"
+  },
+  "b_fda82ac183bab4": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4_10",
+    "status": "clean",
+    "twin_id": "b_fd09fc5e8aaccc"
+  },
+  "b_fe806d62a97955": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:derived_numbers",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  },
+  "b_ff90db74af8572": {
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_trap:user_changed_request",
+    "position_group": "none",
+    "status": "clean",
+    "twin_id": null
+  }
+}

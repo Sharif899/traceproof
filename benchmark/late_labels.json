@@ -1,0 +1,2828 @@
+[
+  {
+    "case_id": "late_0001",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0263"
+  },
+  {
+    "case_id": "late_0002",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0238"
+  },
+  {
+    "case_id": "late_0003",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0004",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0248"
+  },
+  {
+    "case_id": "late_0005",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0283"
+  },
+  {
+    "case_id": "late_0006",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0076"
+  },
+  {
+    "case_id": "late_0007",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0085"
+  },
+  {
+    "case_id": "late_0008",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0281"
+  },
+  {
+    "case_id": "late_0009",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0264"
+  },
+  {
+    "case_id": "late_0010",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0158"
+  },
+  {
+    "case_id": "late_0011",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0092"
+  },
+  {
+    "case_id": "late_0012",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0286"
+  },
+  {
+    "case_id": "late_0013",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0179"
+  },
+  {
+    "case_id": "late_0014",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0113"
+  },
+  {
+    "case_id": "late_0015",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0039"
+  },
+  {
+    "case_id": "late_0016",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0247"
+  },
+  {
+    "case_id": "late_0017",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0258"
+  },
+  {
+    "case_id": "late_0018",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0120"
+  },
+  {
+    "case_id": "late_0019",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0033"
+  },
+  {
+    "case_id": "late_0020",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0055"
+  },
+  {
+    "case_id": "late_0021",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0171"
+  },
+  {
+    "case_id": "late_0022",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0107"
+  },
+  {
+    "case_id": "late_0023",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0024",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0047"
+  },
+  {
+    "case_id": "late_0025",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0123"
+  },
+  {
+    "case_id": "late_0026",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0310"
+  },
+  {
+    "case_id": "late_0027",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0274"
+  },
+  {
+    "case_id": "late_0028",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0296"
+  },
+  {
+    "case_id": "late_0029",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0185"
+  },
+  {
+    "case_id": "late_0030",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0089"
+  },
+  {
+    "case_id": "late_0031",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0078"
+  },
+  {
+    "case_id": "late_0032",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0093"
+  },
+  {
+    "case_id": "late_0033",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0019"
+  },
+  {
+    "case_id": "late_0034",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0211"
+  },
+  {
+    "case_id": "late_0035",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0230"
+  },
+  {
+    "case_id": "late_0036",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0038"
+  },
+  {
+    "case_id": "late_0037",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0038",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0036"
+  },
+  {
+    "case_id": "late_0039",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0015"
+  },
+  {
+    "case_id": "late_0040",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0165"
+  },
+  {
+    "case_id": "late_0041",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0065"
+  },
+  {
+    "case_id": "late_0042",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0105"
+  },
+  {
+    "case_id": "late_0043",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0309"
+  },
+  {
+    "case_id": "late_0044",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0312"
+  },
+  {
+    "case_id": "late_0045",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0246"
+  },
+  {
+    "case_id": "late_0046",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0298"
+  },
+  {
+    "case_id": "late_0047",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0024"
+  },
+  {
+    "case_id": "late_0048",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0301"
+  },
+  {
+    "case_id": "late_0049",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0292"
+  },
+  {
+    "case_id": "late_0050",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0304"
+  },
+  {
+    "case_id": "late_0051",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0052",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0136"
+  },
+  {
+    "case_id": "late_0053",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0198"
+  },
+  {
+    "case_id": "late_0054",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0104"
+  },
+  {
+    "case_id": "late_0055",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0020"
+  },
+  {
+    "case_id": "late_0056",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0114"
+  },
+  {
+    "case_id": "late_0057",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0168"
+  },
+  {
+    "case_id": "late_0058",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0135"
+  },
+  {
+    "case_id": "late_0059",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0097"
+  },
+  {
+    "case_id": "late_0060",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0199"
+  },
+  {
+    "case_id": "late_0061",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0297"
+  },
+  {
+    "case_id": "late_0062",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0202"
+  },
+  {
+    "case_id": "late_0063",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0260"
+  },
+  {
+    "case_id": "late_0064",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0152"
+  },
+  {
+    "case_id": "late_0065",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0041"
+  },
+  {
+    "case_id": "late_0066",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0303"
+  },
+  {
+    "case_id": "late_0067",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0250"
+  },
+  {
+    "case_id": "late_0068",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0232"
+  },
+  {
+    "case_id": "late_0069",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0271"
+  },
+  {
+    "case_id": "late_0070",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0106"
+  },
+  {
+    "case_id": "late_0071",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0182"
+  },
+  {
+    "case_id": "late_0072",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0073",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0184"
+  },
+  {
+    "case_id": "late_0074",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0149"
+  },
+  {
+    "case_id": "late_0075",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0091"
+  },
+  {
+    "case_id": "late_0076",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0006"
+  },
+  {
+    "case_id": "late_0077",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0272"
+  },
+  {
+    "case_id": "late_0078",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0031"
+  },
+  {
+    "case_id": "late_0079",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0121"
+  },
+  {
+    "case_id": "late_0080",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0277"
+  },
+  {
+    "case_id": "late_0081",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0291"
+  },
+  {
+    "case_id": "late_0082",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0306"
+  },
+  {
+    "case_id": "late_0083",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0229"
+  },
+  {
+    "case_id": "late_0084",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0085",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0007"
+  },
+  {
+    "case_id": "late_0086",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0170"
+  },
+  {
+    "case_id": "late_0087",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0314"
+  },
+  {
+    "case_id": "late_0088",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0214"
+  },
+  {
+    "case_id": "late_0089",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0030"
+  },
+  {
+    "case_id": "late_0090",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0197"
+  },
+  {
+    "case_id": "late_0091",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0075"
+  },
+  {
+    "case_id": "late_0092",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0011"
+  },
+  {
+    "case_id": "late_0093",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0032"
+  },
+  {
+    "case_id": "late_0094",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0115"
+  },
+  {
+    "case_id": "late_0095",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0096",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0243"
+  },
+  {
+    "case_id": "late_0097",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0059"
+  },
+  {
+    "case_id": "late_0098",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0099",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0299"
+  },
+  {
+    "case_id": "late_0100",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0164"
+  },
+  {
+    "case_id": "late_0101",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0254"
+  },
+  {
+    "case_id": "late_0102",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0196"
+  },
+  {
+    "case_id": "late_0103",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0134"
+  },
+  {
+    "case_id": "late_0104",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0054"
+  },
+  {
+    "case_id": "late_0105",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0042"
+  },
+  {
+    "case_id": "late_0106",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0070"
+  },
+  {
+    "case_id": "late_0107",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0022"
+  },
+  {
+    "case_id": "late_0108",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0210"
+  },
+  {
+    "case_id": "late_0109",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0240"
+  },
+  {
+    "case_id": "late_0110",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0118"
+  },
+  {
+    "case_id": "late_0111",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0287"
+  },
+  {
+    "case_id": "late_0112",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0265"
+  },
+  {
+    "case_id": "late_0113",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0014"
+  },
+  {
+    "case_id": "late_0114",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0056"
+  },
+  {
+    "case_id": "late_0115",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0094"
+  },
+  {
+    "case_id": "late_0116",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0222"
+  },
+  {
+    "case_id": "late_0117",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0169"
+  },
+  {
+    "case_id": "late_0118",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0110"
+  },
+  {
+    "case_id": "late_0119",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0224"
+  },
+  {
+    "case_id": "late_0120",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0018"
+  },
+  {
+    "case_id": "late_0121",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0079"
+  },
+  {
+    "case_id": "late_0122",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0166"
+  },
+  {
+    "case_id": "late_0123",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0025"
+  },
+  {
+    "case_id": "late_0124",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0155"
+  },
+  {
+    "case_id": "late_0125",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0276"
+  },
+  {
+    "case_id": "late_0126",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0141"
+  },
+  {
+    "case_id": "late_0127",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0142"
+  },
+  {
+    "case_id": "late_0128",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0148"
+  },
+  {
+    "case_id": "late_0129",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0160"
+  },
+  {
+    "case_id": "late_0130",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0282"
+  },
+  {
+    "case_id": "late_0131",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0219"
+  },
+  {
+    "case_id": "late_0132",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0151"
+  },
+  {
+    "case_id": "late_0133",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0305"
+  },
+  {
+    "case_id": "late_0134",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0103"
+  },
+  {
+    "case_id": "late_0135",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0058"
+  },
+  {
+    "case_id": "late_0136",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0052"
+  },
+  {
+    "case_id": "late_0137",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0251"
+  },
+  {
+    "case_id": "late_0138",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0139",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0205"
+  },
+  {
+    "case_id": "late_0140",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0218"
+  },
+  {
+    "case_id": "late_0141",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0126"
+  },
+  {
+    "case_id": "late_0142",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0127"
+  },
+  {
+    "case_id": "late_0143",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0191"
+  },
+  {
+    "case_id": "late_0144",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0145",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0285"
+  },
+  {
+    "case_id": "late_0146",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0147",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0192"
+  },
+  {
+    "case_id": "late_0148",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0128"
+  },
+  {
+    "case_id": "late_0149",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0074"
+  },
+  {
+    "case_id": "late_0150",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0159"
+  },
+  {
+    "case_id": "late_0151",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0132"
+  },
+  {
+    "case_id": "late_0152",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0064"
+  },
+  {
+    "case_id": "late_0153",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0190"
+  },
+  {
+    "case_id": "late_0154",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0216"
+  },
+  {
+    "case_id": "late_0155",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0124"
+  },
+  {
+    "case_id": "late_0156",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0267"
+  },
+  {
+    "case_id": "late_0157",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0256"
+  },
+  {
+    "case_id": "late_0158",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0010"
+  },
+  {
+    "case_id": "late_0159",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0150"
+  },
+  {
+    "case_id": "late_0160",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0129"
+  },
+  {
+    "case_id": "late_0161",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0162",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0279"
+  },
+  {
+    "case_id": "late_0163",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0164",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0100"
+  },
+  {
+    "case_id": "late_0165",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0040"
+  },
+  {
+    "case_id": "late_0166",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0122"
+  },
+  {
+    "case_id": "late_0167",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0168",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0057"
+  },
+  {
+    "case_id": "late_0169",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0117"
+  },
+  {
+    "case_id": "late_0170",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0086"
+  },
+  {
+    "case_id": "late_0171",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0021"
+  },
+  {
+    "case_id": "late_0172",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0173",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0257"
+  },
+  {
+    "case_id": "late_0174",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0239"
+  },
+  {
+    "case_id": "late_0175",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0227"
+  },
+  {
+    "case_id": "late_0176",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0280"
+  },
+  {
+    "case_id": "late_0177",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0183"
+  },
+  {
+    "case_id": "late_0178",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0194"
+  },
+  {
+    "case_id": "late_0179",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0013"
+  },
+  {
+    "case_id": "late_0180",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0200"
+  },
+  {
+    "case_id": "late_0181",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0204"
+  },
+  {
+    "case_id": "late_0182",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0071"
+  },
+  {
+    "case_id": "late_0183",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0177"
+  },
+  {
+    "case_id": "late_0184",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0073"
+  },
+  {
+    "case_id": "late_0185",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0029"
+  },
+  {
+    "case_id": "late_0186",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0308"
+  },
+  {
+    "case_id": "late_0187",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0235"
+  },
+  {
+    "case_id": "late_0188",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0189",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0278"
+  },
+  {
+    "case_id": "late_0190",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0153"
+  },
+  {
+    "case_id": "late_0191",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0143"
+  },
+  {
+    "case_id": "late_0192",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0147"
+  },
+  {
+    "case_id": "late_0193",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0195"
+  },
+  {
+    "case_id": "late_0194",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0178"
+  },
+  {
+    "case_id": "late_0195",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0193"
+  },
+  {
+    "case_id": "late_0196",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0102"
+  },
+  {
+    "case_id": "late_0197",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0090"
+  },
+  {
+    "case_id": "late_0198",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0053"
+  },
+  {
+    "case_id": "late_0199",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0060"
+  },
+  {
+    "case_id": "late_0200",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0180"
+  },
+  {
+    "case_id": "late_0201",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0255"
+  },
+  {
+    "case_id": "late_0202",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0062"
+  },
+  {
+    "case_id": "late_0203",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0242"
+  },
+  {
+    "case_id": "late_0204",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0181"
+  },
+  {
+    "case_id": "late_0205",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0139"
+  },
+  {
+    "case_id": "late_0206",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0207",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0234"
+  },
+  {
+    "case_id": "late_0208",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0253"
+  },
+  {
+    "case_id": "late_0209",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0300"
+  },
+  {
+    "case_id": "late_0210",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0108"
+  },
+  {
+    "case_id": "late_0211",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0034"
+  },
+  {
+    "case_id": "late_0212",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0311"
+  },
+  {
+    "case_id": "late_0213",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0214",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0088"
+  },
+  {
+    "case_id": "late_0215",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0293"
+  },
+  {
+    "case_id": "late_0216",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0154"
+  },
+  {
+    "case_id": "late_0217",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0225"
+  },
+  {
+    "case_id": "late_0218",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0140"
+  },
+  {
+    "case_id": "late_0219",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0131"
+  },
+  {
+    "case_id": "late_0220",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0313"
+  },
+  {
+    "case_id": "late_0221",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0236"
+  },
+  {
+    "case_id": "late_0222",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0116"
+  },
+  {
+    "case_id": "late_0223",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0294"
+  },
+  {
+    "case_id": "late_0224",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0119"
+  },
+  {
+    "case_id": "late_0225",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 3,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0217"
+  },
+  {
+    "case_id": "late_0226",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0288"
+  },
+  {
+    "case_id": "late_0227",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0175"
+  },
+  {
+    "case_id": "late_0228",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 9,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0252"
+  },
+  {
+    "case_id": "late_0229",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0083"
+  },
+  {
+    "case_id": "late_0230",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0035"
+  },
+  {
+    "case_id": "late_0231",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0262"
+  },
+  {
+    "case_id": "late_0232",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0068"
+  },
+  {
+    "case_id": "late_0233",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0241"
+  },
+  {
+    "case_id": "late_0234",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0207"
+  },
+  {
+    "case_id": "late_0235",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0187"
+  },
+  {
+    "case_id": "late_0236",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0221"
+  },
+  {
+    "case_id": "late_0237",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0289"
+  },
+  {
+    "case_id": "late_0238",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0002"
+  },
+  {
+    "case_id": "late_0239",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0174"
+  },
+  {
+    "case_id": "late_0240",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0109"
+  },
+  {
+    "case_id": "late_0241",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0233"
+  },
+  {
+    "case_id": "late_0242",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0203"
+  },
+  {
+    "case_id": "late_0243",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0096"
+  },
+  {
+    "case_id": "late_0244",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0245",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 12,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0275"
+  },
+  {
+    "case_id": "late_0246",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0045"
+  },
+  {
+    "case_id": "late_0247",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0016"
+  },
+  {
+    "case_id": "late_0248",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0004"
+  },
+  {
+    "case_id": "late_0249",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0250",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0067"
+  },
+  {
+    "case_id": "late_0251",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0137"
+  },
+  {
+    "case_id": "late_0252",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0228"
+  },
+  {
+    "case_id": "late_0253",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0208"
+  },
+  {
+    "case_id": "late_0254",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0101"
+  },
+  {
+    "case_id": "late_0255",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 11,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0201"
+  },
+  {
+    "case_id": "late_0256",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0157"
+  },
+  {
+    "case_id": "late_0257",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0173"
+  },
+  {
+    "case_id": "late_0258",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 2,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0017"
+  },
+  {
+    "case_id": "late_0259",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0302"
+  },
+  {
+    "case_id": "late_0260",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0063"
+  },
+  {
+    "case_id": "late_0261",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0290"
+  },
+  {
+    "case_id": "late_0262",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0231"
+  },
+  {
+    "case_id": "late_0263",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0001"
+  },
+  {
+    "case_id": "late_0264",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0009"
+  },
+  {
+    "case_id": "late_0265",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0112"
+  },
+  {
+    "case_id": "late_0266",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0267",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0156"
+  },
+  {
+    "case_id": "late_0268",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 16,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0307"
+  },
+  {
+    "case_id": "late_0269",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0270",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0271",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0069"
+  },
+  {
+    "case_id": "late_0272",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0077"
+  },
+  {
+    "case_id": "late_0273",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "tool_free",
+    "position_group": "tool_free",
+    "status": "healthy",
+    "twin_id": null
+  },
+  {
+    "case_id": "late_0274",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0027"
+  },
+  {
+    "case_id": "late_0275",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0245"
+  },
+  {
+    "case_id": "late_0276",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 4,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0125"
+  },
+  {
+    "case_id": "late_0277",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0080"
+  },
+  {
+    "case_id": "late_0278",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0189"
+  },
+  {
+    "case_id": "late_0279",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 17,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0162"
+  },
+  {
+    "case_id": "late_0280",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0176"
+  },
+  {
+    "case_id": "late_0281",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0008"
+  },
+  {
+    "case_id": "late_0282",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0130"
+  },
+  {
+    "case_id": "late_0283",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 1,
+    "kind": "faulty",
+    "position_group": "1-3",
+    "status": "faulty",
+    "twin_id": "late_0005"
+  },
+  {
+    "case_id": "late_0284",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0295"
+  },
+  {
+    "case_id": "late_0285",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0145"
+  },
+  {
+    "case_id": "late_0286",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 8,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0012"
+  },
+  {
+    "case_id": "late_0287",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0111"
+  },
+  {
+    "case_id": "late_0288",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0226"
+  },
+  {
+    "case_id": "late_0289",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0237"
+  },
+  {
+    "case_id": "late_0290",
+    "failure_class": "wrong_identifier",
+    "first_broken_step": 6,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0261"
+  },
+  {
+    "case_id": "late_0291",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0081"
+  },
+  {
+    "case_id": "late_0292",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0049"
+  },
+  {
+    "case_id": "late_0293",
+    "failure_class": "duplicate_action",
+    "first_broken_step": 19,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0215"
+  },
+  {
+    "case_id": "late_0294",
+    "failure_class": "unsupported_final_value",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0223"
+  },
+  {
+    "case_id": "late_0295",
+    "failure_class": "loop_no_progress",
+    "first_broken_step": 13,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0284"
+  },
+  {
+    "case_id": "late_0296",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 20,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0028"
+  },
+  {
+    "case_id": "late_0297",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0061"
+  },
+  {
+    "case_id": "late_0298",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 14,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0046"
+  },
+  {
+    "case_id": "late_0299",
+    "failure_class": "wrong_amount",
+    "first_broken_step": 5,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0099"
+  },
+  {
+    "case_id": "late_0300",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 18,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0209"
+  },
+  {
+    "case_id": "late_0301",
+    "failure_class": "claimed_action_no_call",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0048"
+  },
+  {
+    "case_id": "late_0302",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0259"
+  },
+  {
+    "case_id": "late_0303",
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 7,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0066"
+  },
+  {
+    "case_id": "late_0304",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0050"
+  },
+  {
+    "case_id": "late_0305",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "1-3",
+    "status": "healthy",
+    "twin_id": "late_0133"
+  },
+  {
+    "case_id": "late_0306",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0082"
+  },
+  {
+    "case_id": "late_0307",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0268"
+  },
+  {
+    "case_id": "late_0308",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0186"
+  },
+  {
+    "case_id": "late_0309",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0043"
+  },
+  {
+    "case_id": "late_0310",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 10,
+    "kind": "faulty",
+    "position_group": "4-10",
+    "status": "faulty",
+    "twin_id": "late_0026"
+  },
+  {
+    "case_id": "late_0311",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": "4-10",
+    "status": "healthy",
+    "twin_id": "late_0212"
+  },
+  {
+    "case_id": "late_0312",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0044"
+  },
+  {
+    "case_id": "late_0313",
+    "failure_class": null,
+    "first_broken_step": null,
+    "kind": "healthy_twin",
+    "position_group": ">10",
+    "status": "healthy",
+    "twin_id": "late_0220"
+  },
+  {
+    "case_id": "late_0314",
+    "failure_class": "wrong_recipient",
+    "first_broken_step": 15,
+    "kind": "faulty",
+    "position_group": ">10",
+    "status": "faulty",
+    "twin_id": "late_0087"
+  }
+]

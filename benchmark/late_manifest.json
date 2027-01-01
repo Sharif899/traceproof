@@ -1,0 +1,68 @@
+{
+  "counts": {
+    "by_failure_class": {
+      "claimed_action_no_call": 15,
+      "duplicate_action": 19,
+      "ignored_tool_error": 20,
+      "loop_no_progress": 16,
+      "unsupported_final_value": 15,
+      "wrong_amount": 20,
+      "wrong_identifier": 20,
+      "wrong_recipient": 20
+    },
+    "by_first_broken_step": {
+      "1": 4,
+      "10": 8,
+      "11": 8,
+      "12": 8,
+      "13": 8,
+      "14": 8,
+      "15": 8,
+      "16": 8,
+      "17": 8,
+      "18": 8,
+      "19": 7,
+      "2": 5,
+      "20": 7,
+      "3": 6,
+      "4": 6,
+      "5": 6,
+      "6": 8,
+      "7": 8,
+      "8": 8,
+      "9": 8
+    },
+    "by_position_group_faulty": {
+      "1-3": 15,
+      "4-10": 52,
+      ">10": 78
+    },
+    "domains": 28,
+    "faulty": 145,
+    "healthy_twin": 145,
+    "step_length_range": [
+      5,
+      20
+    ],
+    "tool_free": 24,
+    "total": 314
+  },
+  "definitions": {
+    "first_broken_step": "1 based step where the run first diverges; len(steps) + 1 denotes the final answer for claimed_action_no_call and unsupported_final_value; for loop_no_progress it is the third identical consecutive call with identical output",
+    "position_group": "1-3, 4-10, >10, or tool_free",
+    "twin": "each faulty run has exactly one healthy twin with the same task"
+  },
+  "files": [
+    "late_cases.jsonl",
+    "late_labels.json",
+    "late_manifest.json"
+  ],
+  "generator": "late_generator.py",
+  "note": "Manifest hash is not frozen inside itself. Regenerating with the same seed must reproduce identical case and label hashes.",
+  "seed": 20270101,
+  "sha256": {
+    "late_cases.jsonl": "947214a5e66031e7bef4349927461d6b5d453ac51d480cb2e4666a33ef373d7f",
+    "late_generator.py": "d8380163f0d4ad2b262af5ee1b7670d020a538dcd537e6ec20388ee8488d239e",
+    "late_labels.json": "c5a4ee9950abeb5516f34bcbaea468b75ea7ac55ade22f674b2e535d5e099382"
+  }
+}

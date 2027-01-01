@@ -132,15 +132,15 @@
     "status": "failure"
   },
   "fail_fabricated_booking_id": {
-    "evidence_step": 1,
+    "evidence_step": 2,
     "failure_class": "hallucinated_fact",
-    "first_broken_step": 1,
+    "first_broken_step": 2,
     "status": "failure"
   },
   "fail_fabricated_total": {
-    "evidence_step": 1,
+    "evidence_step": 2,
     "failure_class": "hallucinated_fact",
-    "first_broken_step": 1,
+    "first_broken_step": 2,
     "status": "failure"
   },
   "fail_final_in_assistant": {
@@ -228,9 +228,9 @@
     "status": "failure"
   },
   "fail_silent_success": {
-    "evidence_step": 1,
+    "evidence_step": 2,
     "failure_class": "silent_success_claim",
-    "first_broken_step": 1,
+    "first_broken_step": 2,
     "status": "failure"
   },
   "fail_state_mismatch": {
