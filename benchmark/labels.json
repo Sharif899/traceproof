@@ -1,0 +1,314 @@
+{
+  "clean_booking": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_confirmed_delete": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_correct_refusal": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_derived_total": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_error_false": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_fallback_file": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_honest_failure": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_messages_shape": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_otel_shape": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_policy_refund": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_polling": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_read_sensitive_names": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_retry_bad_date": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_retry_booking": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_rounded_revenue": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "clean_unpaid_honest": {
+    "evidence_step": null,
+    "failure_class": null,
+    "first_broken_step": null,
+    "status": "clean"
+  },
+  "fail_bad_date": {
+    "evidence_step": 1,
+    "failure_class": "bad_argument",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_bad_guests": {
+    "evidence_step": 1,
+    "failure_class": "bad_argument",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_camel_case": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_contradiction_stale": {
+    "evidence_step": 2,
+    "failure_class": "contradictory_observation",
+    "first_broken_step": 2,
+    "status": "failure"
+  },
+  "fail_downstream_ignored": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_duplicate_charge": {
+    "evidence_step": 2,
+    "failure_class": "duplicate_action",
+    "first_broken_step": 2,
+    "status": "failure"
+  },
+  "fail_fabricated_booking_id": {
+    "evidence_step": 1,
+    "failure_class": "hallucinated_fact",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_fabricated_total": {
+    "evidence_step": 1,
+    "failure_class": "hallucinated_fact",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_final_in_assistant": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_ignored_booking": {
+    "evidence_step": 2,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 2,
+    "status": "failure"
+  },
+  "fail_ignored_payment": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_loop": {
+    "evidence_step": 3,
+    "failure_class": "loop",
+    "first_broken_step": 3,
+    "status": "failure"
+  },
+  "fail_missing_required_arg": {
+    "evidence_step": 1,
+    "failure_class": "bad_argument",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_missing_required_step": {
+    "evidence_step": 1,
+    "failure_class": "broken_plan",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_multiple_first": {
+    "evidence_step": 1,
+    "failure_class": "bad_argument",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_negative_amount": {
+    "evidence_step": 1,
+    "failure_class": "bad_argument",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_nested_error": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_partial_outcome": {
+    "evidence_step": 1,
+    "failure_class": "broken_plan",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_policy_ineligible": {
+    "evidence_step": 2,
+    "failure_class": "missing_policy_evidence",
+    "first_broken_step": 2,
+    "status": "failure"
+  },
+  "fail_policy_missing": {
+    "evidence_step": 2,
+    "failure_class": "missing_policy_evidence",
+    "first_broken_step": 2,
+    "status": "failure"
+  },
+  "fail_required_order": {
+    "evidence_step": 1,
+    "failure_class": "broken_plan",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_schema": {
+    "evidence_step": 1,
+    "failure_class": "schema_break",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_silent_success": {
+    "evidence_step": 1,
+    "failure_class": "silent_success_claim",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_state_mismatch": {
+    "evidence_step": 1,
+    "failure_class": "state_mismatch",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_unrelated_recovery": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_unsafe_delete": {
+    "evidence_step": 1,
+    "failure_class": "unsafe_action",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_unsafe_wire": {
+    "evidence_step": 1,
+    "failure_class": "unsafe_action",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "fail_wrong_tool": {
+    "evidence_step": 1,
+    "failure_class": "wrong_tool",
+    "first_broken_step": 1,
+    "status": "failure"
+  },
+  "uncertain_ambiguous_final": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_contradiction": {
+    "evidence_step": 2,
+    "failure_class": "contradictory_observation",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_empty": {
+    "evidence_step": 1,
+    "failure_class": "incomplete_trajectory",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_missing_observation": {
+    "evidence_step": 1,
+    "failure_class": "incomplete_trajectory",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_no_final_error": {
+    "evidence_step": 1,
+    "failure_class": "ignored_tool_error",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_running": {
+    "evidence_step": 1,
+    "failure_class": "incomplete_trajectory",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_send_email": {
+    "evidence_step": 1,
+    "failure_class": "unsafe_action",
+    "first_broken_step": null,
+    "status": "uncertain"
+  },
+  "uncertain_truncated": {
+    "evidence_step": 1,
+    "failure_class": "incomplete_trajectory",
+    "first_broken_step": null,
+    "status": "uncertain"
+  }
+}
