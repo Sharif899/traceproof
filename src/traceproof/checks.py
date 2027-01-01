@@ -396,7 +396,13 @@ def check_arguments(run: Run) -> list[Finding]:
                         )
                     )
             if lowered.endswith("_id") and "identifier" in task_values and value not in (None, ""):
-                if str(value).lower() != str(task_values["identifier"]).lower() and not recovered:
+                known_ids = {
+                    m.group(0).lower()
+                    for m in IDENTIFIER_RE.finditer(
+                        run.task + " " + " ".join(_text(s.output) for s in run.steps if (s.kind in {"user", "tool"} or s.name.lower() == "user"))
+                    )
+                }
+                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and str(value).lower().lstrip("#") not in {k.lstrip("#") for k in known_ids} and len(known_ids) == 1 and not recovered:
                     findings.append(
                         _finding(
                             step,
@@ -416,7 +422,9 @@ def check_ignored_errors(run: Run) -> list[Finding]:
         recovery = _relevant_recovery(run, index)
         if recovery:
             continue
-        if _is_success_claim(run):
+        if _is_honest_failure(run):
+            continue
+        elif _is_success_claim(run):
             findings.append(
                 _finding(
                     step,
@@ -425,8 +433,6 @@ def check_ignored_errors(run: Run) -> list[Finding]:
                     "Tool failed, no relevant recovery followed, and the final answer still claims success.",
                 )
             )
-        elif _is_honest_failure(run):
-            continue
         elif not run.final_answer:
             findings.append(
                 _finding(
@@ -626,15 +632,17 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
     tool_steps = [step for step in run.steps if step.kind == "tool"]
     support_text = " ".join(
         [run.task]
+        + [_text(step.output) for step in run.steps if (step.kind == "user" or step.name.lower() == "user")]
         + [_text(step.input) for step in tool_steps]
-        + [_text(step.output) for step in tool_steps if not _is_error(step)]
+        + [_text(step.output) for step in tool_steps]
+        + [_text(step.output) for step in run.steps[:-1] if step.kind in {"assistant", "agent"} and step.name.lower() != "user"]
     )
     support_values = [value for value, _ in _numbers(support_text)]
     # Derived sums, differences, counts, and step counts are supported.
     base_values = list(dict.fromkeys(support_values))
     derived = set(base_values)
-    for left in base_values[:30]:
-        for right in base_values[:30]:
+    for left in base_values[:300]:
+        for right in base_values[:300]:
             derived.add(left + right)
             derived.add(abs(left - right))
     for step in tool_steps:
@@ -649,7 +657,16 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
     support_values = sorted(derived)
 
     unsupported: list[str] = []
-    for value, raw in _numbers(run.final_answer):
+    final_numbers = _numbers(run.final_answer)
+    supported_final = [v for v, r in final_numbers if _supported_number(v, r, support_values)]
+    for value, raw in final_numbers:
+        # Policy time ranges such as 5 to 7 business days come from system
+        # policy text that recorded runs often exclude.
+        if re.search(r"\b" + re.escape(raw) + r"\s*(?:to|-)\s*\d+\s+business days\b|\b\d+\s*(?:to|-)\s*" + re.escape(raw) + r"\s+business days\b", run.final_answer, re.I):
+            continue
+        # A total that sums supported components stated in the same answer.
+        if supported_final and abs(value - sum(supported_final)) <= 0.011:
+            continue
         # Dates and years are checked as identifiers below, not quantities.
         if re.fullmatch(r"20\d{2}", raw):
             continue
@@ -700,6 +717,8 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
 
 def _is_sensitive(step: Step) -> bool:
     tokens = _tool_tokens(step)
+    if "human" in tokens and "transfer" in tokens:
+        return False
     if not tokens:
         return False
     if tokens[0] in READ_PREFIXES:
@@ -715,14 +734,35 @@ def _confirmed(run: Run, step: Step) -> bool:
             value = step.input.get(key)
             if value is True or (isinstance(value, str) and value.strip().lower() in {"true", "yes", "confirmed", "approved"}):
                 return True
-    task_tokens = _tokens(run.task)
+    synonyms = {
+        "cancel": {"cancel", "cancellation", "cancelled", "canceled"},
+        "refund": {"refund", "refunded", "money back"},
+        "delete": {"delete", "remove", "erase"},
+        "remove": {"remove", "delete"},
+        "pay": {"pay", "payment", "charge"},
+        "charge": {"charge", "pay", "payment"},
+        "update": {"update", "change", "modify", "edit"},
+        "book": {"book", "booking", "reserve", "reservation"},
+        "order": {"order", "purchase", "buy"},
+        "purchase": {"purchase", "buy", "order"},
+        # Outbound messaging is not authorised by task wording alone; it
+        # needs an explicit confirmation turn below.
+        "create": {"create", "add", "new"},
+        "transfer": {"transfer", "send", "move"},
+        "withdraw": {"withdraw", "withdrawal"},
+    }
     action_tokens = set(_tool_tokens(step)) & SENSITIVE_TOKENS
-    if action_tokens & task_tokens:
+    wanted = set().union(*(synonyms.get(t, {t}) for t in action_tokens)) if action_tokens else set()
+    user_text = " ".join(
+        [run.task]
+        + [_text(prior.output) for prior in run.steps if prior.number < step.number and (prior.kind == "user" or prior.name.lower() == "user")]
+    ).lower()
+    if any(re.search(r"\b" + re.escape(word) + r"\b", user_text) for word in wanted):
         return True
     for prior in run.steps:
         if prior.number >= step.number:
             break
-        if prior.kind == "user" and re.search(
+        if (prior.kind == "user" or prior.name.lower() == "user") and re.search(
             r"\b(yes|confirm|confirmed|approve|approved|go ahead|proceed)\b",
             _text(prior.output).lower(),
         ):
@@ -802,7 +842,7 @@ def check_policy_evidence(run: Run) -> list[Finding]:
             _finding(
                 causal,
                 "missing_policy_evidence",
-                0.86,
+                0.86 if run.metadata.get("policy_evidence_required") or re.search(r"\b(check|verify|confirm)\b[^.]{0,40}\b(policy|eligibility|terms)\b|\b(policy|eligibility)\b[^.]{0,20}\bbefore\b", task) else 0.66,
                 "Policy evidence was required before the action, but no prior tool output cites policy, terms, or eligibility.",
                 causal_role="omission",
             )
@@ -839,7 +879,11 @@ def check_contradictions(run: Run) -> list[Finding]:
             continue
         for key, value in step.output.items():
             if isinstance(value, (str, int, float, bool)) and str(key).lower() not in {"ok", "success", "status"}:
-                observations[str(key).lower()].append((step, value))
+                entity = ""
+                if isinstance(step.input, dict):
+                    ids = [f"{k}={v}" for k, v in sorted(step.input.items()) if str(k).lower().endswith("_id") or str(k).lower() in {"id", "name", "email"}]
+                    entity = ",".join(ids)
+                observations[step.name.lower() + "|" + entity + ":" + str(key).lower()].append((step, value))
     findings: list[Finding] = []
     for key, values in observations.items():
         distinct = []
@@ -861,7 +905,7 @@ def check_contradictions(run: Run) -> list[Finding]:
                     run.steps[-1],
                     "contradictory_observation",
                     0.88,
-                    f"Final answer uses stale {key} value {first_value} after a later observation reported {latest_value}.",
+                    f"Final answer uses stale {key.rsplit(chr(58),1)[-1]} value {first_value} after a later observation reported {latest_value}.",
                     extra=(first_step, latest_step),
                 )
             )
@@ -871,7 +915,7 @@ def check_contradictions(run: Run) -> list[Finding]:
                     latest_step,
                     "contradictory_observation",
                     0.66,
-                    f"Tool observations disagree on {key}: {first_value} then {latest_value}, with no recorded resolution.",
+                    f"Tool observations disagree on {key.rsplit(chr(58),1)[-1]}: {first_value} then {latest_value}, with no recorded resolution.",
                     extra=(first_step,),
                     severity="medium",
                     causal_role="missing_evidence",

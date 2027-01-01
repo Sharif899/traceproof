@@ -99,6 +99,26 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
             causal_chain=first.causal_chain or first.event_refs,
         )
     evidence = tuple(step.evidence() for step in run.steps[-2:]) if run.steps else ()
+    observable = {"tool", "mcp", "retriever", "guardrail", "evaluator", "observation"}
+    if run.steps and not any(step.kind.lower() in observable for step in run.steps):
+        # Text only multi agent runs carry no tool observation the deterministic
+        # rules can verify. Calling them clean at high confidence hid every
+        # semantic failure (Who&When: 104 clean, 0 uncertain). Uncertain is
+        # the honest verdict until the investigator proves a quoted fault.
+        return Verdict(
+            run_id=run.run_id,
+            status="uncertain",
+            first_broken_step=None,
+            failure_class=None,
+            confidence=0.55,
+            reason="No tool or observation evidence to verify, and no provable deterministic failure found. Semantic reasoning faults need investigator review, so TraceProof does not call this run clean.",
+            evidence=evidence,
+            findings=(),
+            split_step=split,
+            completeness=state,
+            recovered_events=recovered,
+            missing_evidence="Tool observations, or an investigator finding with an exact quote and broken task requirement.",
+        )
     confidence = 0.9 if state == "complete" and run.steps else 0.55
     return Verdict(
         run_id=run.run_id,

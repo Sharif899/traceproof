@@ -19,6 +19,7 @@ from .futureagi import (
     run_hosted_futureagi_check,
     run_local_futureagi_check,
 )
+from .investigator import has_strong_proof, run_investigator
 from .loader import load_run
 from .verdict import judge
 
@@ -79,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Run hosted Future AGI Turing context adherence if secure keys exist",
     )
     parser.add_argument("--payload", action="store_true", help="Include Future AGI evaluation payload")
+    parser.add_argument("--investigator", action="store_true", help="Opt in semantic investigator when rules have no strong proof. Needs TRACEPROOF_INVESTIGATOR provider env. Cloud providers receive run text.")
     parser.add_argument("--futureagi-self", action="store_true", help="Future AGI faithfulness of TraceProof verdicts on heldout split")
     parser.add_argument("--generalisation", action="store_true", help="Run synthetic healthy invariance and long trace suite")
     parser.add_argument("--benchmark", action="store_true", help="Run synthetic development benchmark")
@@ -116,6 +118,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     verdict = judge(run, comparison)
     output = verdict.to_dict()
+    if args.investigator:
+        outcome = run_investigator(run, verdict)
+        output["investigator"] = outcome
+        if outcome.get("status") == "failure" and not has_strong_proof(verdict):
+            output["status"] = "failure"
+            output["first_broken_step"] = outcome.get("first_broken_step")
+            output["failure_class"] = outcome.get("failure_class")
+            output["quote"] = outcome.get("quote")
+            output["reason"] = outcome.get("reason")
+            output["mode"] = "investigator"
     output["source_shape"] = run.source_shape
     output["run"] = run.to_dict()
     output["futureagi"] = futureagi_state()
