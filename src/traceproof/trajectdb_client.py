@@ -35,7 +35,7 @@ from .loader import load_run, run_from_data
 from dataclasses import replace
 
 from .models import Run
-from .trajectdb import candidate_queries, investigator_windows
+from .trajectdb import atql_query, candidate_queries, investigator_windows
 from .verdict import judge
 
 TRAJECTDB_VERSION = "v1.14.2"
@@ -64,7 +64,7 @@ def trace_id_for(run_id: str) -> str:
 def run_to_spans(run: Run) -> list[dict[str, Any]]:
     trace_id = trace_id_for(run.run_id)
     metadata_json = json.dumps(
-        {k: v for k, v in (run.metadata or {}).items() if k not in LABEL_FIELDS},
+        {k: v for k, v in (run.metadata or {}).items() if k not in LABEL_FIELDS and not str(k).startswith("_")},
         sort_keys=True,
         default=str,
     )[:4000]
@@ -229,6 +229,14 @@ class TrajectDBClient:
 
     def diff(self, trace_a: str, trace_b: str) -> Any:
         return self.query(f"DIFF TRAJECTORIES '{trace_a}' VS '{trace_b}';")
+
+    def query_rows(self, sql: str) -> list[dict[str, Any]]:
+        result = self.query(sql)
+        if isinstance(result, dict) and isinstance(result.get("rows"), list):
+            return [row for row in result["rows"] if isinstance(row, dict)]
+        if isinstance(result, list):
+            return [row for row in result if isinstance(row, dict)]
+        return []
 
 
 def spans_to_run(spans: list[dict[str, Any]], fallback_run_id: str = "trajectdb_run") -> Run:
@@ -599,6 +607,12 @@ def judge_folder_via_trajectdb(
                 "trajectdb_status": db_verdict.status,
                 "trajectdb_first_broken_step": db_verdict.first_broken_step,
                 "verdict_match": match,
+                "suspected_step": file_verdict.suspected_step,
+                "atql_query": atql_query(run, file_verdict),
+                "atql_rows": [],
+                "timeline": [step.to_dict() for step in run.steps],
+                "diff": None,
+                "judge_visible_note": "ATQL rows and timeline are inspection evidence. TrajectDB does not improve verdicts; file and TrajectDB verdicts match by construction when readback is faithful.",
             }
         except Exception as exc:
             row = {
@@ -631,6 +645,42 @@ def judge_folder_via_trajectdb(
     query_errors = [
         f"{name}: {result['error']}" for name, result in queries.items() if result.get("error")
     ]
+
+    # Judge visible ATQL: execute each failure query and keep rows for
+    # that trace. Query failure is reported per row, never hidden.
+    for row, entry in zip(rows, entries):
+        if row["status"] != "failure":
+            continue
+        try:
+            found = client.query_rows(row["atql_query"].replace("LIMIT 20", "LIMIT 100000"))
+            row["atql_rows"] = [item for item in found if str(item.get("trace_id")) == row["trace_id"]][:20]
+            row["atql_row_count_for_trace"] = len(row["atql_rows"])
+            row["atql_rows_total_returned"] = len(found)
+        except Exception as exc:
+            row["atql_error"] = str(exc)[:500]
+            query_errors.append(f"atql query {row['run_id']}: {exc}")
+        same_task_good = next(
+            (
+                other for other in entries
+                if other is not entry
+                and other["status"] == "clean"
+                and _normalised_task(other["run"].task) == _normalised_task(entry["run"].task)
+                and _normalised_task(entry["run"].task)
+            ),
+            None,
+        )
+        if same_task_good:
+            try:
+                diff_value = client.diff(same_task_good["trace_id"], entry["trace_id"])
+                row["diff"] = {
+                    "basis": "same task, clean run versus failure run",
+                    "good_run_id": same_task_good["run"].run_id,
+                    "bad_run_id": entry["run"].run_id,
+                    **_diff_summary(diff_value),
+                }
+            except Exception as exc:
+                row["diff_error"] = str(exc)[:500]
+                query_errors.append(f"diff query {row['run_id']}: {exc}")
 
     diff_result = None
     diff_info: dict[str, Any] | None = None
@@ -700,6 +750,20 @@ def _summary(result: dict[str, Any]) -> dict[str, Any]:
     )
     summary = {key: result.get(key) for key in keys}
     summary["load_error_count"] = len(result.get("load_errors") or [])
+    summary["judge_visible_failures"] = [
+        {
+            "run_id": row.get("run_id"),
+            "first_broken_step": row.get("first_broken_step"),
+            "failure_class": row.get("failure_class"),
+            "atql_query": row.get("atql_query"),
+            "atql_rows": row.get("atql_rows"),
+            "timeline_steps": len(row.get("timeline") or []),
+            "diff": row.get("diff"),
+        }
+        for row in result.get("rows") or []
+        if row.get("status") == "failure"
+    ][:20]
+    summary["trajectdb_verdict_claim"] = "TrajectDB does not improve verdicts. It stores, queries, timelines and diffs recorded runs; verdicts match file mode by construction when readback is faithful."
     summary["candidate_queries"] = {
         name: {k: v for k, v in value.items() if k != "rows_sample"}
         for name, value in (result.get("candidate_queries") or {}).items()

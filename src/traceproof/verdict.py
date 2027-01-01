@@ -8,7 +8,8 @@ from .checks import CLASS_PRIORITY, completeness, find_failures, recovered_event
 from dataclasses import replace
 
 from .models import Finding, Run, Verdict
-from .trajectdb import atql_query
+from .evidence import build_ledger
+from .trajectdb import atql_query, candidate_steps
 
 FAILURE_THRESHOLD = 0.7
 
@@ -97,20 +98,46 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
             source_step=first.source_step,
             missing_evidence="A quoted provable fault in the cited step, or a complete final outcome.",
             causal_chain=first.causal_chain or first.event_refs,
+            suspected_step=first.step,
+            suspected_class=first.failure_class,
+            suspected_reason="Lead only, not an accusation: earliest weak finding. " + first.reason,
         )
     evidence = tuple(step.evidence() for step in run.steps[-2:]) if run.steps else ()
+    if not run.steps and run.task and run.final_answer:
+        return Verdict(
+            run_id=run.run_id, status="clean", first_broken_step=None,
+            failure_class=None, confidence=0.85,
+            reason="Finished conversation with no tools and nothing contradicted.",
+            evidence=evidence, findings=(), split_step=split,
+            completeness=state, recovered_events=recovered,
+        )
     observable = {"tool", "mcp", "retriever", "guardrail", "evaluator", "observation"}
-    if run.steps and not any(step.kind.lower() in observable for step in run.steps):
+    conversational = (
+        run.final_answer
+        and len(run.steps) <= 6
+        and any(step.kind.lower() == "user" for step in run.steps)
+        and all(step.kind.lower() in {"user", "assistant", "agent", "llm", "final"} for step in run.steps)
+        and not any(token in run.task.lower() for token in ("book ", "pay ", "send ", "delete ", "transfer ", "search ", "find ", "check ", "lookup "))
+    )
+    if run.steps and not any(step.kind.lower() in observable for step in run.steps) and not conversational:
         # Text only multi agent runs carry no tool observation the deterministic
         # rules can verify. Calling them clean at high confidence hid every
         # semantic failure (Who&When: 104 clean, 0 uncertain). Uncertain is
         # the honest verdict until the investigator proves a quoted fault.
+        candidates = candidate_steps(run)
+        lead_steps = sorted({n for values in candidates.values() for n in values})
         return Verdict(
             run_id=run.run_id,
             status="uncertain",
             first_broken_step=None,
             failure_class=None,
             confidence=0.55,
+            suspected_step=lead_steps[0] if lead_steps else None,
+            suspected_class="semantic_lead" if lead_steps else None,
+            suspected_reason=(
+                "Lead only, not an accusation: earliest local candidate step from error text, repeats, or skipped check signals."
+                if lead_steps else ""
+            ),
             reason="No tool or observation evidence to verify, and no provable deterministic failure found. Semantic reasoning faults need investigator review, so TraceProof does not call this run clean.",
             evidence=evidence,
             findings=(),
@@ -137,4 +164,9 @@ def _judge(run: Run, comparison: Run | None = None) -> Verdict:
 
 def judge(run: Run, comparison: Run | None = None, mode: str = "file") -> Verdict:
     verdict = _judge(run, comparison)
-    return replace(verdict, trajectdb_query=atql_query(run, verdict), mode=mode)
+    return replace(
+        verdict,
+        trajectdb_query=atql_query(run, verdict),
+        mode=mode,
+        evidence_ledger=build_ledger(run),
+    )

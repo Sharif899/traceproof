@@ -20,6 +20,7 @@ from .futureagi import (
     run_local_futureagi_check,
 )
 from .investigator import has_strong_proof, run_investigator
+from .late_benchmark import score_late_benchmark
 from .loader import load_run
 from .verdict import judge
 
@@ -84,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--futureagi-self", action="store_true", help="Future AGI faithfulness of TraceProof verdicts on heldout split")
     parser.add_argument("--generalisation", action="store_true", help="Run synthetic healthy invariance and long trace suite")
     parser.add_argument("--benchmark", action="store_true", help="Run synthetic development benchmark")
+    parser.add_argument("--late-benchmark", action="store_true", help="Score separate late failure generator set A, tuning data after inspection")
+    parser.add_argument("--evaluate-all", action="store_true", help="One command local evaluation harness with counts and baselines")
+    parser.add_argument("--sealed-benchmark", choices=["b", "c"], help="Score one sealed generated gate set once. Do not tune on it.")
     parser.add_argument("--serve", action="store_true", help="Serve the judge interface locally")
     parser.add_argument("--port", type=int, default=8765, help="Local interface port")
     args = parser.parse_args(raw_argv)
@@ -98,6 +102,21 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, sort_keys=True, default=str))
         ok = result["healthy_suspicious"]["false_alarms"] == 0 and result["invariance"]["unchanged"] == result["invariance"]["total"] and result["long_traces"]["correct"] == result["long_traces"]["total"]
         return 0 if ok else 1
+    if args.evaluate_all:
+        from .evaluate_all import evaluate_all
+        print(json.dumps(evaluate_all(Path(__file__).resolve().parents[2]), indent=2, sort_keys=True, default=str))
+        return 0
+    if args.sealed_benchmark:
+        root = Path(__file__).resolve().parents[2]
+        result = score_late_benchmark(root / "benchmark" / f"sealed_{args.sealed_benchmark}_cases.jsonl", root / "benchmark" / f"sealed_{args.sealed_benchmark}_labels.json")
+        result["dataset"] = f"TraceProof sealed generated gate set {args.sealed_benchmark.upper()}, synthetic, labels separate"
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    if args.late_benchmark:
+        root = Path(__file__).resolve().parents[2]
+        result = score_late_benchmark(root / "benchmark" / "late_cases.jsonl", root / "benchmark" / "late_labels.json")
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+        return 0 if result["gate_beats_both_baselines_every_group"] and result["healthy_false_alarms"] == 0 else 1
     if args.benchmark:
         root = Path(__file__).resolve().parents[2]
         result = run_benchmark(root / "benchmark" / "cases.jsonl", root / "benchmark" / "labels.json")

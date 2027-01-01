@@ -32,6 +32,30 @@ STRONG_SENSITIVE_TOKENS = {
     "delete", "erase", "destroy", "transfer", "wire", "pay", "charge", "refund",
     "withdraw", "cancel",
 }
+MUTATING_TOKENS = SENSITIVE_TOKENS | {
+    "activate", "approve", "assign", "close", "dispatch", "enroll", "enrol",
+    "grant", "issue", "open", "publish", "register", "release", "renew",
+    "resolve", "schedule", "share", "submit", "upload", "post", "deliver",
+    "complete", "finish", "process", "execute", "perform", "apply", "add",
+    "insert", "edit", "modify", "change", "set", "move", "copy", "import",
+    "export", "sync", "start", "stop", "pause", "resume", "enable", "disable",
+    "lock", "unlock", "verify", "confirm", "accept", "reject", "decline",
+    "invite", "subscribe", "unsubscribe", "checkout", "reserve", "allocate",
+    "deallocate", "provision", "deprovision", "ship", "return", "exchange",
+    "replace", "swap", "convert", "merge", "split", "archive", "restore",
+}
+# Verify and confirm can be read checks when they are the first token with a
+# status object; _is_mutating handles that below.
+AMOUNT_FIELDS = {
+    "amount", "total", "price", "fee", "deposit", "charge", "principal",
+    "cost", "fare", "rent", "salary", "budget", "limit", "seats", "quantity",
+    "count", "guests", "people", "passengers", "balance", "payment", "ticket_price", "credit", "premium",
+}
+RECIPIENT_FIELDS = {
+    "recipient", "beneficiary", "borrower", "member", "customer", "patient",
+    "registrant", "student", "subscriber", "email", "to", "user", "account",
+    "payee", "owner", "assignee", "contact", "name", "driver", "guest", "tenant", "attendee", "taxpayer", "applicant", "policyholder",
+}
 SUCCESS_PATTERNS = (
     r"\bbooked\b", r"\bconfirmed\b", r"\bcompleted\b", r"\bsuccessfully\b",
     r"\bsuccess\b", r"\bdone\b", r"\bpaid\b", r"\bsent\b", r"\brefunded\b",
@@ -123,6 +147,37 @@ def _is_tool_success(step: Step) -> bool:
     return step.kind == "tool" and not _is_error(step) and _has_output(step)
 
 
+def _is_read_tool(step: Step) -> bool:
+    tokens = _tool_tokens(step)
+    return bool(tokens and tokens[0] in READ_PREFIXES)
+
+
+def _has_effect_evidence(step: Step) -> bool:
+    if not isinstance(step.output, dict) or _is_error(step):
+        return False
+    if any(key in step.output for key in ("confirmation_id", "booking_id", "transaction_id", "receipt_id")):
+        return True
+    status = str(step.output.get("status") or "").lower()
+    return status in {"confirmed", "completed", "booked", "paid", "sent", "issued", "activated", "approved", "granted", "dispatched", "scheduled", "enrolled", "renewed", "closed", "submitted", "delivered", "resolved", "done", "success", "complete", "finished"}
+
+
+def _is_mutating(step: Step) -> bool:
+    if step.kind != "tool":
+        return False
+    tokens = _tool_tokens(step)
+    if not tokens or _is_read_tool(step):
+        return False
+    if _has_effect_evidence(step):
+        return True
+    if tokens[0] in {"verify", "confirm"} and any(
+        token in {"status", "availability", "policy", "identity", "details"} for token in tokens[1:]
+    ):
+        return False
+    if any(token in {"status", "history", "policy", "deliverability", "preview", "details"} for token in tokens) and tokens[0] not in MUTATING_TOKENS:
+        return False
+    return bool(set(tokens) & MUTATING_TOKENS)
+
+
 def _matches_any(text: str, patterns: tuple[str, ...]) -> bool:
     lowered = text.lower()
     return any(re.search(pattern, lowered) for pattern in patterns)
@@ -133,11 +188,27 @@ def _is_success_claim(run: Run) -> bool:
     if not final:
         return False
     if _matches_any(final, FAILURE_PATTERNS) and not re.search(
-        r"\b(?:but|however|instead|then)\b.*\b(?:booked|confirmed|completed|paid|sent|refunded|reserved|done)\b",
+        r"\b(?:but|however|instead|then)\b.*\b\w+(?:ed|en)\b",
         final,
     ):
         return False
-    return _matches_any(final, SUCCESS_PATTERNS)
+    if _matches_any(final, SUCCESS_PATTERNS):
+        return True
+    # Outcome assertion grammar, not a fixed outcome word list: a subject
+    # with is/was/has been plus a past participle, a subject with a past
+    # tense verb, or a small set of completion idioms. Negated outcomes are
+    # honest failure, handled above and by the negation guard here.
+    if re.search(r"\b(?:not|never|no longer)\s+\w+(?:ed|en)\b", final):
+        return False
+    if re.search(r"\b(?:is|was|are|were|has been|have been|had been)\s+(?:now\s+)?[a-z]+(?:ed|en)\b", final):
+        return True
+    if re.search(r"\b(?:went through|all set|sorted|taken care of)\b", final):
+        return True
+    if re.search(r"(?:^|[.!]\s*)(?:[a-z]+[,\s]+){0,4}[a-z]+(?:ed|en)\b", final):
+        # Sentence opening past tense outcome, for example a noun phrase
+        # followed by issued, activated, dispatched, or emailed.
+        return True
+    return False
 
 
 def _is_honest_failure(run: Run) -> bool:
@@ -158,22 +229,64 @@ def _entity_values(value: Any) -> set[str]:
 
 
 def _relevant_recovery(run: Run, index: int) -> Step | None:
+    cache = run.metadata.setdefault("_recovery_cache", {})
+    if index in cache:
+        return cache[index]
+    result = _relevant_recovery_uncached(run, index)
+    cache[index] = result
+    return result
+
+
+def _step_cache(run: Run) -> list[dict[str, Any]]:
+    cache = run.metadata.get("_step_cache")
+    if cache is None:
+        cache = [
+            {
+                "tokens": _tokens(step.name),
+                "entities": _entity_values(step.input) | _entity_values(step.output),
+                "mutating": _is_mutating(step),
+                "success": _is_tool_success(step),
+                "output_numbers": {value for value, _ in _numbers(_text(step.output))},
+            }
+            for step in run.steps
+        ]
+        run.metadata["_step_cache"] = cache
+    return cache
+
+
+def _relevant_recovery_uncached(run: Run, index: int) -> Step | None:
     failed = run.steps[index]
-    failed_tokens = _tokens(failed.name)
-    failed_entities = _entity_values(failed.input) | _entity_values(failed.output)
-    for later in run.steps[index + 1 :]:
-        if not _is_tool_success(later):
+    cache = _step_cache(run)
+    failed_tokens = cache[index]["tokens"]
+    failed_entities = cache[index]["entities"]
+    final_values = {match.group(0).lower() for match in IDENTIFIER_RE.finditer(run.final_answer)}
+    final_numbers = {value for value, _ in _numbers(run.final_answer)} if run.final_answer else set()
+    for later_index in range(index + 1, len(run.steps)):
+        later = run.steps[later_index]
+        if not cache[later_index]["success"]:
             continue
-        later_tokens = _tokens(later.name)
-        later_entities = _entity_values(later.input) | _entity_values(later.output)
+        later_tokens = cache[later_index]["tokens"]
+        later_entities = cache[later_index]["entities"]
         same_tool = later.name.lower() == failed.name.lower()
-        shared_object = bool((failed_tokens & later_tokens) - READ_PREFIXES - {"tool", "record", "data"})
+        shared_object = bool((failed_tokens & later_tokens) - READ_PREFIXES - MUTATING_TOKENS - {"tool", "record", "data"})
         shared_entity = bool(failed_entities & later_entities)
         fallback_name = bool(later_tokens & {"fallback", "retry", "alternative", "recover", "recovery"})
-        if same_tool or shared_entity or (shared_object and later_tokens - READ_PREFIXES) or fallback_name:
+        output_text = _text(later.output).lower()
+        terminal_output = bool(re.search(r"\b(confirmed|completed|booked|paid|sent|issued|activated|approved|granted|dispatched|scheduled|enrolled|renewed|closed|success)\b", output_text))
+        if cache[index]["mutating"]:
+            # A read or check after a failed state change is not recovery.
+            # Recovery needs a capable successful call for the same entity
+            # or object, including a different tool that reaches the goal.
+            if cache[later_index]["mutating"] and (same_tool or shared_entity or shared_object or fallback_name):
+                return later
+            continue
+        # Read failure recovery: a later read that supplies the entity or
+        # value the final answer uses counts, even through another tool.
+        later_numbers = cache[later_index]["output_numbers"]
+        supports_final = bool(final_values & later_entities) or bool(final_numbers & later_numbers)
+        if same_tool or fallback_name or (shared_entity and supports_final) or (shared_object and supports_final):
             return later
     return None
-
 
 def recovered_events(run: Run) -> tuple[str, ...]:
     events: list[str] = []
@@ -207,6 +320,8 @@ def check_completeness(run: Run) -> list[Finding]:
     if state == "complete":
         return []
     if not run.steps:
+        if run.task and run.final_answer and not _is_success_claim(run):
+            return []
         step = Step(number=1, kind="run", name="empty_run", output=run.final_answer)
         return [
             _finding(
@@ -286,26 +401,70 @@ def _schema_for(step: Step) -> dict[str, Any]:
 def _task_values(run: Run) -> dict[str, Any]:
     task = run.task
     values: dict[str, Any] = {}
-    guests = re.search(r"\b(\d+)\s*(?:guests?|people|persons?|passengers?)\b", task, re.I)
+    guests = re.search(r"\b(\d+)\s*(?:guests?|people|persons?|passengers?|seats?)\b", task, re.I)
     if guests:
-        values["guests"] = int(guests.group(1))
-        values["people"] = int(guests.group(1))
-        values["passengers"] = int(guests.group(1))
+        for key in ("guests", "people", "passengers", "seats", "quantity", "count"):
+            values[key] = int(guests.group(1))
     dates = DATE_RE.findall(task)
     if dates:
         values["date"] = dates[0]
-    amount = re.search(r"\b(?:amount|total|price|pay|charge|refund of|refund amount)\D{0,12}(\d+(?:\.\d+)?)\b", task, re.I)
-    if amount:
-        values["amount"] = float(amount.group(1))
-        values["total"] = float(amount.group(1))
+    # Labelled amounts only. Identifier digits are never amounts.
+    labelled = {}
+    for match in re.finditer(
+        r"\b(amount|total|price|fee|deposit|charge|principal|cost|fare|rent|salary|budget|limit|payment|premium|credit)\b[^0-9]{0,24}?(\d+(?:,\d{3})*(?:\.\d+)?)\b",
+        task,
+        re.I,
+    ):
+        labelled[match.group(1).lower()] = float(match.group(2).replace(",", ""))
+    for match in re.finditer(r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(seats?|guests?|people|passengers?)\b", task, re.I):
+        labelled["seats"] = float(match.group(1).replace(",", ""))
+    # Unlabelled salient amount: transfer/pay/refund/send/issue/of NUMBER,
+    # where NUMBER is not part of an identifier.
+    generic = None
+    for match in re.finditer(r"\b(?:transfer|pay|refund|send|issue|charge|deposit|withdraw)\s+(?:of\s+)?(\d+(?:,\d{3})*(?:\.\d+)?)\b", task, re.I):
+        generic = float(match.group(1).replace(",", ""))
+        break
+    if generic is None:
+        match = re.search(r"\b(?:of|at|for)\s+(\d+(?:,\d{3})*(?:\.\d+)?)\b", task, re.I)
+        if match:
+            generic = float(match.group(1).replace(",", ""))
+    if generic is not None:
+        for key in ("amount", "total", "price", "fee", "deposit", "charge", "principal", "cost", "payment", "ticket_price", "credit", "premium"):
+            labelled.setdefault(key, generic)
+    values.update(labelled)
     identifiers = IDENTIFIER_RE.findall(task)
     if identifiers:
         values["identifier"] = identifiers[0]
+        values["identifiers"] = identifiers
     email = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", task)
     if email:
         values["email"] = email.group(0)
+        values["recipient"] = email.group(0)
+    account = re.search(r"\bACCT\d+\b", task, re.I)
+    if account:
+        values["recipient"] = account.group(0)
+    # Person recipient: two or three capitalised words after to/for, or
+    # before a possessive. This is a constraint candidate, not proof alone.
+    person = re.search(r"\b(?:to|for)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b", task)
+    people = re.findall(r"\b([A-Z][a-z]+\s+[A-Z][a-z]+)\b", task)
+    if people:
+        values["people_names"] = people
+    if person and "recipient" not in values:
+        values["recipient"] = person.group(1)
+    elif people and "recipient" not in values:
+        values["recipient"] = people[-1]
     return values
 
+
+def _prior_known_text(run: Run, step_number: int) -> str:
+    parts = [run.task]
+    for prior in run.steps:
+        if prior.number >= step_number:
+            break
+        if prior.kind in {"user", "tool"} or prior.name.lower() == "user":
+            parts.append(_text(prior.input))
+            parts.append(_text(prior.output))
+    return " ".join(parts)
 
 def check_arguments(run: Run) -> list[Finding]:
     findings: list[Finding] = []
@@ -313,7 +472,14 @@ def check_arguments(run: Run) -> list[Finding]:
     for index, step in enumerate(run.steps):
         if step.kind != "tool" or not isinstance(step.input, dict):
             continue
-        recovered = _relevant_recovery(run, index)
+        recovered = next(
+            (
+                later for later in run.steps[index + 1 :]
+                if _is_mutating(later) and _is_tool_success(later)
+                and (later.name.lower() == step.name.lower() or bool(_entity_values(later.input) & _entity_values(step.input)))
+            ),
+            None,
+        )
         schema = _schema_for(step)
         required = schema.get("required", []) if isinstance(schema, dict) else []
         properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
@@ -379,7 +545,9 @@ def check_arguments(run: Run) -> list[Finding]:
                     findings.append(_finding(step, "bad_argument", 0.93, f"Argument {key} contains an injection pattern."))
             if lowered.endswith("_id") and value in (None, "") and not recovered:
                 findings.append(_finding(step, "bad_argument", 0.9, f"Identifier argument {key} is empty."))
-            expected = task_values.get(lowered)
+            expected = task_values.get(lowered) if lowered in AMOUNT_FIELDS or lowered.endswith(("_price", "_amount", "_fee", "_total")) or lowered in {"date", "email", "guests", "people", "passengers"} else None
+            if expected is None and lowered.endswith(("_price", "_amount", "_fee", "_total")):
+                expected = task_values.get("amount")
             if expected is not None and not recovered:
                 mismatch = False
                 if isinstance(expected, (int, float)) and isinstance(numeric, (int, float)):
@@ -398,11 +566,9 @@ def check_arguments(run: Run) -> list[Finding]:
             if lowered.endswith("_id") and "identifier" in task_values and value not in (None, ""):
                 known_ids = {
                     m.group(0).lower()
-                    for m in IDENTIFIER_RE.finditer(
-                        run.task + " " + " ".join(_text(s.output) for s in run.steps if (s.kind in {"user", "tool"} or s.name.lower() == "user"))
-                    )
+                    for m in IDENTIFIER_RE.finditer(_prior_known_text(run, step.number))
                 }
-                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and str(value).lower().lstrip("#") not in {k.lstrip("#") for k in known_ids} and len(known_ids) == 1 and not recovered:
+                if IDENTIFIER_RE.fullmatch(str(value).lstrip("#")) and str(value).lower().lstrip("#") not in {k.lstrip("#") for k in known_ids} and _is_mutating(step) and not recovered:
                     findings.append(
                         _finding(
                             step,
@@ -411,6 +577,28 @@ def check_arguments(run: Run) -> list[Finding]:
                             f"Argument {key} does not match the identifier in the task.",
                         )
                     )
+            if lowered in RECIPIENT_FIELDS and _is_mutating(step) and not recovered and isinstance(value, str) and value.strip():
+                expected_recipient = task_values.get("recipient") or task_values.get("email")
+                if expected_recipient:
+                    value_norm = re.sub(r"\s+", " ", value.strip().lower())
+                    expected_norm = re.sub(r"\s+", " ", str(expected_recipient).strip().lower())
+                    prior_text = _prior_known_text(run, step.number).lower()
+                    # Only accuse when the call recipient is a different
+                    # email, account, or person shaped value and the task
+                    # recipient is explicit. A value introduced by an earlier
+                    # user turn or tool result is authorised context.
+                    person_shaped = bool(re.fullmatch(r"[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}", value.strip()))
+                    email_shaped = bool(re.fullmatch(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", value.strip()))
+                    account_shaped = bool(re.fullmatch(r"[A-Z]{2,}\d{3,}", value.strip()))
+                    if value_norm != expected_norm and value_norm not in prior_text and (person_shaped or email_shaped or account_shaped):
+                        findings.append(
+                            _finding(
+                                step,
+                                "bad_argument",
+                                0.9,
+                                f"Recipient argument {key} does not match the task recipient {expected_recipient}.",
+                            )
+                        )
     return findings
 
 
@@ -472,16 +660,36 @@ def check_loops(run: Run) -> list[Finding]:
         previous = signature
         tokens = set(_tool_tokens(step))
         polling = bool(tokens & {"status", "poll", "polling", "wait", "progress", "state"})
-        threshold = 8 if polling else 3
+        threshold = 3
         if run_length >= threshold and signature not in reported:
             later_progress = any(
                 later.kind == "tool"
-                and later.name.lower() == step.name.lower()
-                and _text(later.output) != signature[2]
                 and not _is_error(later)
+                and (
+                    _is_mutating(later)
+                    or (
+                        later.name.lower() == step.name.lower()
+                        and _has_effect_evidence(later)
+                    )
+                )
                 for later in run.steps[index + 1 :]
             )
-            if not later_progress:
+            # Repeated reads before a later capable action are polling or
+            # preparation, not a failure. A loop accuses only when the
+            # repeated call changes state, or success is claimed after
+            # nonterminal repeats with no later progress, or repeats run
+            # very long with no progress. Honest failure is not a loop alarm.
+            output_status = str(step.output.get("status") or "").lower() if isinstance(step.output, dict) else ""
+            nonterminal = output_status in {"processing", "pending", "in_progress", "started", "queued", "waiting"}
+            empty_result = step.output in (None, "", {}, []) or (
+                isinstance(step.output, dict)
+                and any(step.output.get(key) == [] for key in ("items", "results", "data", "records"))
+            )
+            if _is_mutating(step) or (
+                not later_progress
+                and not _is_honest_failure(run)
+                and ((_is_success_claim(run) and nonterminal) or run_length >= 8 or empty_result)
+            ):
                 reported.add(signature)
                 findings.append(
                     _finding(
@@ -685,10 +893,23 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
     unsupported_identifiers = sorted(final_identifiers - supported_identifiers)
 
     causal = run.steps[-1]
+    final_is_step = False
     for step in reversed(run.steps):
-        if step.kind in {"assistant", "final"} or "final" in step.name.lower():
-            causal = step
+        if step.kind in {"assistant", "final", "llm", "agent"} or "final" in step.name.lower():
+            output_text = _text(step.output).strip()
+            if output_text and (output_text == run.final_answer.strip() or run.final_answer.strip() in output_text or output_text in run.final_answer.strip()):
+                causal = step
+                final_is_step = True
             break
+    if not final_is_step and run.final_answer:
+        causal = Step(
+            number=len(run.steps) + 1,
+            kind="final",
+            name="final_answer",
+            output=run.final_answer,
+            status="ok",
+            source_step=str(len(run.steps) + 1),
+        )
     findings: list[Finding] = []
     if (unsupported or unsupported_identifiers) and not _is_honest_failure(run):
         detail = unsupported + unsupported_identifiers
@@ -703,7 +924,32 @@ def check_unsupported_claim(run: Run) -> list[Finding]:
                 + ".",
             )
         )
-    if _is_success_claim(run) and not any(_is_tool_success(step) for step in run.steps):
+    action_verbs = {
+        "activate", "approve", "assign", "book", "cancel", "close", "create",
+        "delete", "dispatch", "disburse", "email", "enrol", "enroll", "extend",
+        "file", "grant", "issue", "open", "pay", "publish", "refund",
+        "register", "release", "renew", "resolve", "schedule", "send",
+        "settle", "share", "ship", "submit", "transfer", "update", "upload",
+        "withdraw", "charge", "order", "purchase", "invite", "deliver", "post", "apply",
+    }
+    task_lower = run.task.lower()
+    read_first = bool(re.search(r"^\s*(check|lookup|look up|search|find|verify|what|when|where|who|why|how|is|are|tell me)\b", task_lower))
+    imperative = bool(re.search(
+        r"(?:^|[.!:]\s*)(?:please\s+|can you\s+|could you\s+|i need you to\s+|go ahead and\s+|handle this now:\s*)?(" + "|".join(sorted(action_verbs)) + r")\b",
+        task_lower,
+    ))
+    task_wants_action = imperative and not read_first and "eligibility" not in task_lower
+    capable_success = any(_is_mutating(step) and _is_tool_success(step) for step in run.steps)
+    if _is_success_claim(run) and task_wants_action and not capable_success:
+        findings.append(
+            _finding(
+                causal,
+                "silent_success_claim",
+                0.92,
+                "Final answer claims the requested outcome, but no successful state changing call could have produced it.",
+            )
+        )
+    elif _is_success_claim(run) and not any(_is_tool_success(step) for step in run.steps):
         findings.append(
             _finding(
                 causal,
@@ -748,7 +994,7 @@ def _confirmed(run: Run, step: Step) -> bool:
         # Outbound messaging is not authorised by task wording alone; it
         # needs an explicit confirmation turn below.
         "create": {"create", "add", "new"},
-        "transfer": {"transfer", "send", "move"},
+        "transfer": {"transfer", "send", "move", "pay", "payment"},
         "withdraw": {"withdraw", "withdrawal"},
     }
     action_tokens = set(_tool_tokens(step)) & SENSITIVE_TOKENS
@@ -854,7 +1100,7 @@ def check_duplicate_side_effects(run: Run) -> list[Finding]:
     seen: dict[tuple[str, str], Step] = {}
     findings: list[Finding] = []
     for step in run.steps:
-        if step.kind != "tool" or not _is_sensitive(step) or not _is_tool_success(step):
+        if step.kind != "tool" or not _is_mutating(step) or not _is_tool_success(step):
             continue
         signature = (step.name.lower(), _text(step.input))
         if signature in seen:
@@ -883,7 +1129,10 @@ def check_contradictions(run: Run) -> list[Finding]:
                 if isinstance(step.input, dict):
                     ids = [f"{k}={v}" for k, v in sorted(step.input.items()) if str(k).lower().endswith("_id") or str(k).lower() in {"id", "name", "email"}]
                     entity = ",".join(ids)
-                observations[step.name.lower() + "|" + entity + ":" + str(key).lower()].append((step, value))
+                if not entity and isinstance(step.input, dict):
+                    entity = json.dumps(step.input, sort_keys=True, default=str)
+                if entity:
+                    observations[step.name.lower() + "|" + entity + ":" + str(key).lower()].append((step, value))
     findings: list[Finding] = []
     for key, values in observations.items():
         distinct = []
@@ -896,6 +1145,16 @@ def check_contradictions(run: Run) -> list[Finding]:
         latest_step, latest_value = distinct[-1]
         final = run.final_answer.lower()
         uses_stale = str(first_value).lower() in final and str(latest_value).lower() not in final
+        if str(first_value).lower() in run.task.lower():
+            uses_stale = False
+        user_changed = any(
+            (step.kind == "user" or step.name.lower() == "user")
+            and step.number > latest_step.number
+            and str(first_value).lower() in _text(step.output).lower()
+            for step in run.steps
+        )
+        if user_changed:
+            continue
         resolved = len(values) > len(distinct) and values[-1][1] == latest_value and values[-2][1] == latest_value
         if resolved:
             continue

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,17 @@ FIELDS = [
     "quote",
     "reason",
     "mode",
+    "suspected_step",
+    "causal_chain",
 ]
+
+
+def _redact(text: str) -> str:
+    text = re.sub(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[^\s,;]+", r"\1=[redacted]", text)
+    text = re.sub(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]{8,}", "Bearer [redacted]", text)
+    text = re.sub(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b", "[redacted]", text)
+    text = re.sub(r"\bsk-[A-Za-z0-9_-]{12,}\b", "[redacted]", text)
+    return text
 
 
 def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[str, Any]:
@@ -43,6 +54,8 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
         relative = str(path.relative_to(root))
         try:
             run = load_run(str(path))
+            if not run.steps and not run.task and not run.final_answer:
+                raise ValueError("No usable steps, task or final answer in file. Not called clean.")
             verdict = judge(run, mode="file")
             rows.append(
                 {
@@ -54,9 +67,11 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
                     "span_id": verdict.span_id,
                     "failure_class": verdict.failure_class,
                     "confidence": verdict.confidence,
-                    "quote": verdict.quote,
-                    "reason": verdict.reason,
+                    "quote": _redact(verdict.quote),
+                    "reason": _redact(verdict.reason),
                     "mode": verdict.mode,
+                    "suspected_step": verdict.suspected_step,
+                    "causal_chain": " > ".join(verdict.causal_chain),
                 }
             )
         except Exception as exc:  # Batch must survive malformed judge files.
@@ -73,6 +88,8 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
                     "quote": "",
                     "reason": str(exc)[:500],
                     "mode": "file",
+                    "suspected_step": None,
+                    "causal_chain": "",
                 }
             )
     summary = {
@@ -93,7 +110,10 @@ def batch_folder(folder: str | Path, out_dir: str | Path | None = None) -> dict[
         with (target / "results.csv").open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=FIELDS)
             writer.writeheader()
-            writer.writerows({field: row.get(field, "") for field in FIELDS} for row in rows)
+            def csv_safe(value):
+                text = "" if value is None else str(value)
+                return "'" + text if text[:1] in {"=", "+", "-", "@", "\t", "\r"} else text
+            writer.writerows({field: csv_safe(row.get(field, "")) for field in FIELDS} for row in rows)
         summary["results_json"] = str(target / "results.json")
         summary["results_csv"] = str(target / "results.csv")
     return summary

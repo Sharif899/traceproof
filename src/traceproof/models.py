@@ -157,6 +157,10 @@ class Finding:
     span_id: str = ""
     source_step: str = ""
     causal_chain: tuple[str, ...] = ()
+    suspected_step: int | None = None
+    suspected_class: str | None = None
+    suspected_reason: str = ""
+    evidence_ledger: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -187,6 +191,10 @@ class Verdict:
     missing_evidence: str = ""
     consequences: tuple[Finding, ...] = ()
     causal_chain: tuple[str, ...] = ()
+    suspected_step: int | None = None
+    suspected_class: str | None = None
+    suspected_reason: str = ""
+    evidence_ledger: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)

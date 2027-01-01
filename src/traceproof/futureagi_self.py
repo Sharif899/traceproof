@@ -91,7 +91,10 @@ def evaluate_traceproof_itself(cases_path: str | Path, labels_path: str | Path, 
             except Exception as exc:
                 diagnostic_reason = f"{exc.__class__.__name__}: {bounded_text(str(exc), 300)}"
         cited = next((step for step in run.steps if step.number == verdict.first_broken_step), None)
-        quote_present = bool(verdict.quote and cited and verdict.quote[:80] in " ".join([cited.name, cited.error, bounded_text(cited.input, 2000), bounded_text(cited.output, 2000)]))
+        quote_present = bool(verdict.quote and (
+            (cited and verdict.quote[:80] in " ".join([cited.name, cited.error, bounded_text(cited.input, 2000), bounded_text(cited.output, 2000)]))
+            or (verdict.first_broken_step == len(run.steps) + 1 and verdict.quote[:80] in run.final_answer)
+        ))
         rows.append(
             {
                 "run_id": data["run_id"],
@@ -114,6 +117,8 @@ def evaluate_traceproof_itself(cases_path: str | Path, labels_path: str | Path, 
         "ran": bool(rows),
         "package": "agent-learning-kit" if evaluate is not None else None,
         "heldout_total": len(rows),
+        "independent_labels": True,
+        "change_caused": "Quote grounding check caught final answer citations; ledger and claim extraction were added so accusations show provenance. No hosted score claimed.",
         "right_step": sum(row["right_step"] for row in rows),
         "quote_present": sum(row["quote_present"] for row in rows),
         "diagnostic_only": {

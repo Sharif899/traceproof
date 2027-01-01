@@ -408,13 +408,18 @@ def run_investigator(
                     candidates[step_number] = item
         ordered = [candidates[key] for key in sorted(candidates)][:MAX_CANDIDATES]
         checked = []
+        shadow_first_broken_step = None
+        disproved_candidates = 0
         for candidate in ordered:
             verified = verify_candidate(run, candidate, requirements)
             if not verified["ok"]:
                 checked.append({"step": candidate.get("step"), "outcome": verified["reason"]})
                 continue
+            if shadow_first_broken_step is None:
+                shadow_first_broken_step = verified["step"]
             disprove = call(_disprove_prompt(run, requirements, candidate))
             if disprove.get("survives") is not True:
+                disproved_candidates += 1
                 checked.append({
                     "step": verified["step"],
                     "outcome": "Disproved: " + bounded_text(disprove.get("counterevidence") or "later correction, allowed choice or missing context", 300),
@@ -432,9 +437,15 @@ def run_investigator(
                 "requirements": requirements,
                 "windows": len(windows),
                 "candidates_checked": checked,
+                "shadow_first_broken_step": shadow_first_broken_step,
+                "disproved_candidates": disproved_candidates,
+                "suspected_step": None,
             }
         return {
             **base, "ran": True, "calls": calls, "status": "uncertain",
+            "shadow_first_broken_step": shadow_first_broken_step,
+            "disproved_candidates": disproved_candidates,
+            "suspected_step": shadow_first_broken_step,
             "reason": "No candidate survived exact quote, broken requirement and disprove checks.",
             "requirements": requirements, "windows": len(windows),
             "candidates_checked": checked,
