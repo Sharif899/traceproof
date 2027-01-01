@@ -30,13 +30,17 @@ No practice answers, step numbers, or judge results are hard coded. The engine e
 
 Measured 1 Jan 2027, rules only, labels stripped before the engine sees a run. Full tables in `docs/dataset_results.md` and `docs/trajectdb_futureagi_results.md`.
 
-Who&When, 184 human labelled failure runs, no healthy runs: exact first step 8 of 184. Baselines: always first step 20 of 184, first error text with first step fallback 25 of 184. Hash split heldout 85 runs: exact 3, baselines 8 and 12. Verdicts failure 47, uncertain 137, clean 0. The rules lose to both baselines on exact step because most Who&When failures are semantic reasoning faults with no tool trace. That weak number is the headline, not the synthetic suite below.
+Who&When, 184 human labelled failure runs, no healthy runs: exact first step 8 of 184. Baselines: always first step 20 of 184, first error text with first step fallback 25 of 184. Hash split validation 85 runs, formerly heldout and now inspected more than once: exact 3, baselines 8 and 12. Current verdicts failure 80, uncertain 104, clean 0. Suspected step lead exact 14 of 68 uncertain leads overall and 8 of 34 on validation. Suspected step is not an accusation. The rules lose to both baselines on exact step because most Who&When failures are semantic reasoning faults with no tool trace. That weak number is the headline, not the synthetic suite below.
 
 Healthy false alarms: tau-bench passing historical runs plus 40 suspicious synthetic cases, 1223 runs: clean 1174, uncertain 26, failure false alarms 23, which is 0.019. Tau runs were used to find and fix rule defects, so that rate is a development measurement, disclosed in the dataset doc.
 
 TrajectDB whole dataset proof: all 184 Who&When runs loaded into local TrajectDB v1.14.2, 4092 spans sent and read back, verdicts matched file mode 184 of 184. Candidate window selection saved 33 percent of investigator window calls by proxy while keeping the labelled step visible in 31 of 38 long runs. No model was called for that proxy.
 
-Semantic investigator: implemented with requirements, overlapping windows and a disprove pass, exact quote and broken requirement required. Real Gemini free route run on heldout Who&When raised exact step from 3 to 6 of 85 with 201 calls, still below baselines 8 and 12, so the ship gate failed and the shipped route is rules only. Investigator is opt in with `--investigator`.
+Semantic investigator: implemented with requirements, overlapping windows and a disprove pass, exact quote and broken requirement required. Real Gemini free route run on validation Who&When raised exact step from 3 to 6 of 85 with 201 calls, still below baselines 8 and 12, so the ship gate failed and the shipped route is rules only. Investigator is opt in with `--investigator`. Shadow step and disproved candidate counts are recorded so the disprove pass can be measured without extra calls. No new investigator tuning run is claimed in round 3.
+
+Round 3 generated sets: set A separate generator, 314 cases, 145 faulty and 169 healthy. Before general rule fixes exact 24 of 145 and healthy false alarms 20 of 169. After fixes exact 145 of 145, position 1 to 3 exact 15 of 15, 4 to 10 exact 52 of 52, over 10 exact 78 of 78, healthy false alarms 0 of 169. Set A was inspected during fixes, so it is tuning and calibration data, not a sealed gate. Sealed set B gate scored once: exact 39 of 150, baselines first step 7 and first error 22, position groups exact 13 of 50 each, healthy false alarms 52 of 240. That gate failed the 80 percent and 1 percent false alarm targets. It is published as measured and was not tuned on. Sealed set C remains unscored for a later gate. TRAIL pinned archive JSON only: paired 147, annotated 143, error free 4, exact earliest span 1 of 143, any annotated span 10 of 143, baselines 0 and 0, status uncertain 147. No false alarm claim from 4 error free runs.
+
+Typed evidence ledger: every verdict carries constraints with source text, provenance and taint for identifiers amounts and recipients, effect ledger for read and state changing calls with recovery, semantic claims split by sentence and negation, and disprover notes. Legacy deterministic detectors remain fallback until ledger detectors beat them on a sealed set. Calibration reports detector precision with Wilson 95 lower bounds and reliability buckets.
 
 ## Judge Route
 
@@ -50,6 +54,9 @@ PYTHONPATH=src python3 -m traceproof.cli examples/ignored_error.json --payload
 PYTHONPATH=src python3 -m traceproof.cli examples/trajectdb_spans.json
 PYTHONPATH=src python3 -m traceproof.cli --benchmark
 PYTHONPATH=src python3 -m traceproof.cli --generalisation
+PYTHONPATH=src python3 -m traceproof.cli --evaluate-all
+PYTHONPATH=src python3 -m traceproof.cli --late-benchmark
+bash scripts/trajectdb_judge.sh examples traceproof_trajectdb_results.json
 PYTHONPATH=src python3 -m traceproof.cli batch examples --out traceproof_results
 PYTHONPATH=src python3 -m traceproof.cli --serve --port 8765
 ```
@@ -241,11 +248,11 @@ PYTHONPATH=src python3 -m traceproof.cli whowhen datasets/whowhen/Who\&When
 
 Measured 1 Jan 2027 on all 184 Who&When failure runs, no clean runs: exact first step 8 of 184, baseline first error with fallback 25 of 184, baseline always first step 20 of 184, predicted failure 47, predicted uncertain 137, predicted clean 0. Heldout 85: exact 3, baselines 12 and 8. This weak real number shows deterministic rules miss semantic multi agent reasoning failures. It is published as measured.
 
-TRAIL loader and scorer are included. The public GitHub repository is MIT with 117 GAIA and 31 SWE Bench trace files and annotations beside them. TraceProof does not commit TRAIL data. TRAIL scoring is not claimed in this build because the local clone failed an execution risk check in the build environment and its files were not parsed.
+TRAIL loader and scorer are included. The public GitHub repository is MIT with 117 GAIA and 31 SWE Bench trace files and annotations beside them. TraceProof does not commit TRAIL data. TRAIL scoring uses a fresh pinned archive in an empty quarantine directory, JSON only extraction, no upstream code executed, scorer run with python3 -I from another directory. Pinned commit 0ffbed9db859b4a66250dc783fa4dccf86869595. Archive SHA256 407364b0ea256bc3c2630deb2e53a1622fc3bf85245c56518ea4c8b273c60d85. Extracted 296 JSON files. Paired 147, annotated 143, error free 4, one annotation parse error, exact earliest span 1 of 143, any annotated span 10 of 143, baselines 0. Raw TRAIL data is not committed.
 
 ## Tests
 
-Real test count today is 53 passed of 53 total on 1 Jan 2027, plus the 52 case benchmark. Tests cover loader shapes, clean runs, honest failure, recovery, negation, error false, read only sensitive names, ignored errors, bad arguments, wrong tool, loops, required order, state mismatch, unsupported claims, silent success, unsafe actions, policy evidence, duplicate charge, task argument mismatch, OpenAI messages, OpenTelemetry spans, secret redaction, uncertain verdicts, Future AGI payload separation, CLI routes, and benchmark metrics.
+Real test count today is 60 passed of 60 total on 1 Jan 2027, plus the 52 case benchmark. Tests cover loader shapes, clean runs, honest failure, recovery, negation, error false, read only sensitive names, ignored errors, bad arguments, wrong tool, loops, required order, state mismatch, unsupported claims, silent success, unsafe actions, policy evidence, duplicate charge, task argument mismatch, OpenAI messages, OpenTelemetry spans, secret redaction, uncertain verdicts, Future AGI payload separation, CLI routes, and benchmark metrics.
 
 ```bash
 python3 -m venv .venv
@@ -257,6 +264,8 @@ PYTHONPATH=src .venv/bin/python -m traceproof.cli --benchmark
 ## Security
 
 TraceProof reads local run files in the core route. It does not execute tool calls from a trace, does not store secrets, and does not send run data to a network service by default. Evidence and payloads redact secret looking keys and token patterns. File size, step count, nesting depth, request body size, and evidence length are bounded. Hosted Future AGI use requires keys supplied through environment variables by the operator.
+
+Gemini free tier warning, checked on Google official terms 1 Jan 2027: unpaid Gemini API and AI Studio content may be used by Google to improve products and machine learning, and human reviewers may read, annotate and process input and output after disconnecting it from account, API key and project. Google warns not to submit sensitive, confidential or personal information to unpaid services. Use free tier only for public benchmark data after identifier stripping, or synthetic data. Never send client data, private code, credentials, personal data, practice data, judge data or confidential traces through a free tier key. No card is required to begin free tier, but linking billing changes data terms and can create charges, so TraceProof does not link billing.
 
 ## Disclosure
 
