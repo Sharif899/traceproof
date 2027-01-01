@@ -570,3 +570,32 @@ def test_investigator_quote_verification():
     run = run_from_data({"run_id":"i","task":"Book","steps":[{"kind":"tool","name":"book_table","status":"error","error":"slot unavailable"}],"final_answer":"Booked."})
     assert verify_investigator_answer(run, {"step":1,"quote":"slot unavailable"})["status"] == "failure"
     assert verify_investigator_answer(run, {"step":1,"quote":"invented"})["status"] == "uncertain"
+
+
+def test_label_fields_stripped_recursively():
+    from traceproof.datasets import strip_label_fields
+    data = {"mistake_step": 1, "history": [{"content": "x", "ground_truth": {"a": 1}, "nested": {"is_correct": False}}], "is_corrected": True}
+    clean = strip_label_fields(data)
+    assert "mistake_step" not in clean and "is_corrected" not in clean
+    assert clean["history"][0] == {"content": "x", "nested": {}}
+
+
+def test_text_only_run_is_uncertain_not_clean():
+    verdict = judge(run_from_data({"run_id": "t", "task": "Answer", "steps": [{"kind": "agent", "name": "a", "output": "Thinking."}, {"kind": "agent", "name": "b", "output": "The result follows."}], "final_answer": "The result follows."}))
+    assert verdict.status == "uncertain"
+
+
+def test_user_turn_authorises_cancel_and_human_transfer_is_not_money():
+    verdict = judge(run_from_data({"run_id": "u", "task": "Hello", "steps": [
+        {"kind": "user", "name": "user", "output": "Please cancel my reservation"},
+        {"kind": "tool", "name": "cancel_reservation", "input": {"reservation_id": "A1"}, "output": {"cancelled": True}},
+        {"kind": "tool", "name": "transfer_to_human_agents", "input": {"summary": "help"}, "output": {"transferred": True}},
+    ], "final_answer": "Cancelled successfully."}))
+    assert verdict.status == "clean"
+
+
+def test_identifier_hash_prefix_matches_task():
+    verdict = judge(run_from_data({"run_id": "h", "task": "Check order W4284542", "steps": [
+        {"kind": "tool", "name": "get_order_details", "input": {"order_id": "#W4284542"}, "output": {"status": "shipped"}},
+    ], "final_answer": "Shipped."}))
+    assert verdict.status == "clean"
