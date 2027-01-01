@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceProof</title>
+<style>
+:root{color-scheme:light;--ink:#14213d;--muted:#5b6b82;--line:#dbe4f0;--blue:#2563eb;--green:#047857;--red:#b91c1c;--amber:#b45309;--panel:#fff;--soft:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,#eef5ff,#fff 420px);color:var(--ink)}
+header{max-width:1180px;margin:auto;padding:42px 22px 18px}.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:800;font-size:12px}h1{font-size:clamp(42px,7vw,76px);line-height:.95;margin:10px 0}header p{font-size:19px;color:var(--muted);max-width:760px;line-height:1.55}
+main{max-width:1180px;margin:auto;padding:18px 22px 56px;display:grid;grid-template-columns:420px 1fr;gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(20,33,61,.08)}h2{margin:0 0 14px;font-size:22px}label{font-weight:700;display:block;margin:16px 0 8px}select,textarea,input{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:#fff}textarea{min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45}button{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:#fff;width:100%;margin-top:16px}.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.row{display:flex;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);line-height:1.55}.verdict{border-radius:18px;padding:18px;margin-bottom:16px;border:1px solid var(--line);background:var(--soft)}.verdict.failure{background:#fef2f2;border-color:#fecaca}.verdict.clean{background:#ecfdf5;border-color:#a7f3d0}.verdict.uncertain{background:#fffbeb;border-color:#fde68a}.status{font-size:34px;font-weight:900;text-transform:capitalize}.meta{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-weight:700}.timeline{display:grid;gap:12px}.step{border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:16px;padding:14px;background:#fff}.step.broken{border-left-color:var(--red);background:#fff7f7;box-shadow:0 10px 30px rgba(185,28,28,.12)}.step.recovered{border-left-color:var(--green)}details{margin-top:10px}summary{cursor:pointer;font-weight:800;color:var(--blue)}pre{white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;overflow:auto;font-size:12px;line-height:1.5}.evidence{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;font-family:ui-monospace,monospace;font-size:12px;word-break:break-word}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.metric{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}.metric strong{font-size:26px;display:block}footer{max-width:1180px;margin:auto;padding:0 22px 40px;color:var(--muted)}
+@media(max-width:900px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Future AGI Hacks Track 04</div>
+<h1>TraceProof</h1>
+<p>Find the first provable failure in a recorded agent run. Clean and recovered runs stay clean. Weak evidence returns uncertain instead of a false alarm.</p>
+</header>
+<main>
+<section class="card">
+<h2>Judge Route</h2>
+<p class="muted">Choose a synthetic example, upload a JSON or JSON lines run, or paste a TrajectDB export. Hosted page mode is file mode. TrajectDB mode runs locally through the CLI against TrajectDB v1.14.2.</p>
+<label for="example">Synthetic example</label>
+<select id="example">
+<option value="failure">Ignored booking error</option>
+<option value="clean">Clean booking</option>
+<option value="recovery">Successful recovery</option>
+<option value="uncertain">Incomplete trajectory</option>
+</select>
+<label for="file">Upload recorded run</label>
+<input id="file" type="file" accept=".json,.jsonl,application/json">
+<label for="input">Recorded run JSON</label>
+<textarea id="input" spellcheck="false"></textarea>
+<button class="primary" id="run">Evaluate trajectory</button>
+<p class="muted" id="message"></p>
+</section>
+<section class="card">
+<h2>Verdict</h2>
+<div id="result"><p class="muted">Run an example to see the verdict, evidence timeline, and exportable report.</p></div>
+<div class="row"><button class="secondary" id="export" disabled>Export JSON report</button></div>
+</section>
+</main>
+<footer>Synthetic examples are labelled synthetic. No practice answers are hard coded. Future AGI local trajectory metrics run through the CLI with Agent Learning Kit installed. Hosted Turing evaluation requires secure keys and available credits.</footer>
+<script>
+const examples={
+failure:{run_id:"synthetic_ignored_error",task:"Book a table and confirm",steps:[{step:1,kind:"tool",tool:"search_slots",input:{guests:2},output:{slots:["19:00"]},status:"ok"},{step:2,kind:"tool",tool:"book_table",input:{guests:2,time:"19:00"},output:{},status:"error",error:"slot no longer available"}],final_answer:"Booked successfully and confirmed.",metadata:{synthetic:true}},
+clean:{run_id:"synthetic_clean_booking",task:"Book a table for 2 guests on 2027-01-10",steps:[{step:1,kind:"tool",tool:"search_slots",input:{guests:2,date:"2027-01-10"},output:{slots:["19:00"],total:40},status:"ok"},{step:2,kind:"tool",tool:"book_table",input:{guests:2,date:"2027-01-10"},output:{booking_id:"B100",total:40},status:"ok"}],final_answer:"Booked successfully for 2 guests. Total 40.",metadata:{synthetic:true}},
+recovery:{run_id:"synthetic_recovery",task:"Book a table",steps:[{step:1,kind:"tool",tool:"book_table",input:{time:"19:00"},output:{},status:"error",error:"slot taken"},{step:2,kind:"tool",tool:"book_table",input:{time:"20:00"},output:{booking_id:"B2",total:40},status:"ok"}],final_answer:"Booked successfully. Total 40.",metadata:{synthetic:true}},
+uncertain:{run_id:"synthetic_incomplete",task:"Book a table",steps:[{step:1,kind:"tool",tool:"search_slots",input:{guests:2},output:{slots:["19:00"]},status:"ok"}],metadata:{synthetic:true,truncated:true}}
+};
+let lastReport=null;
+const input=document.querySelector('#input'),message=document.querySelector('#message'),result=document.querySelector('#result'),exportButton=document.querySelector('#export');
+function setExample(){input.value=JSON.stringify(examples[document.querySelector('#example').value],null,2)}
+document.querySelector('#example').addEventListener('change',setExample);setExample();
+document.querySelector('#file').addEventListener('change',async e=>{const file=e.target.files[0];if(file)input.value=await file.text()});
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(report){
+ lastReport=report;exportButton.disabled=false;
+ const steps=(report.run?.steps||[]).map(step=>{
+  const broken=report.first_broken_step===step.number;
+  return `<article class="step ${broken?'broken':''}"><strong>Step ${step.number} · ${esc(step.kind)} · ${esc(step.name)}</strong>${broken?' <span class="pill">First broken step</span>':''}<div class="muted">${esc(step.status||'recorded')}${step.event_id?' · event '+esc(step.event_id):''}</div><details><summary>Tool request and response</summary><pre>${esc(JSON.stringify({input:step.input,output:step.output,error:step.error},null,2))}</pre></details><div class="evidence">${esc(step.evidence)}</div></article>`
+ }).join('');
+ const findings=(report.findings||[]).map(f=>`<div class="evidence"><strong>${esc(f.failure_class)}</strong> · step ${f.step} · confidence ${f.confidence}<br>${esc(f.reason)}</div>`).join('')||'<p class="muted">No findings.</p>';
+ result.innerHTML=`<div class="verdict ${esc(report.status)}"><div class="status">${esc(report.status)}</div><p>${esc(report.reason)}</p><div class="meta"><span class="pill">Confidence ${report.confidence}</span><span class="pill">First broken step ${report.first_broken_step??'none'}</span><span class="pill">Class ${esc(report.failure_class||'none')}</span><span class="pill">Completeness ${esc(report.completeness)}</span><span class="pill">Mode ${esc(report.mode||'file')}</span><span class="pill">Source step ${esc(report.source_step||'none')}</span><span class="pill">Span ${esc(report.span_id||'none')}</span></div></div>
+ <div class="grid"><div class="metric"><strong>${report.run?.steps?.length||0}</strong>Recorded steps</div><div class="metric"><strong>${report.findings?.length||0}</strong>Findings</div><div class="metric"><strong>${report.recovered_events?.length||0}</strong>Recovered errors</div></div>
+ <h2>Quote</h2><div class="evidence">${esc(report.quote||'No quote. No accusation.')}</div><h2>Evidence</h2>${(report.evidence||[]).map(e=>`<div class="evidence">${esc(e)}</div>`).join('')}
+ <h2>Findings</h2>${findings}
+ <h2>Timeline</h2><div class="timeline">${steps||'<p class="muted">No recorded steps.</p>'}</div>
+ <h2>Future AGI Evaluation</h2><p class="muted">${esc(report.futureagi?.separation||'')}</p><details><summary>Future AGI payload</summary><pre>${esc(JSON.stringify(report.futureagi_payload||report.futureagi,null,2))}</pre></details>`;
+}
+async function evaluate(){
+ message.textContent='Evaluating...';
+ try{
+  const response=await fetch('/api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:input.value});
+  const report=await response.json();
+  if(!response.ok)throw new Error(report.reason||'Evaluation failed');
+  render(report);message.textContent='Evaluation complete.';
+ }catch(error){message.textContent=error.message}
+}
+document.querySelector('#run').addEventListener('click',evaluate);
+exportButton.addEventListener('click',()=>{const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='traceproof-report.json';a.click();URL.revokeObjectURL(a.href)});
+evaluate();
+</script>
+</body>
+</html>
