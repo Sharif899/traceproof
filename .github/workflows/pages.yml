@@ -1,0 +1,38 @@
+name: GitHub Pages
+
+# Readiness only until Sherif approves deployment. Manual dispatch builds
+# a static artifact containing the judge page and the Python engine subset
+# it loads in the browser. It does not run on push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build static artifact
+        run: |
+          mkdir -p _site/engine/traceproof
+          cp web/index.html _site/index.html
+          for module in __init__.py models.py loader.py checks.py claims.py evidence.py trajectdb.py verdict.py futureagi.py; do
+            cp "src/traceproof/$module" "_site/engine/traceproof/$module"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
