@@ -216,3 +216,14 @@ Generated set A: separate generator never imported by engine. Seed 20270101, 314
 Sealed set B gate scored once: 390 cases, 150 failure, 240 clean. Exact 39 of 150, baselines 7 and 22, groups 13 of 50 each, healthy false alarms 52 of 240, uncertain failure misses 66, uncertain healthy 176. Gate failed. Hashes cases d0d955a3e3024f623f3eeb283ce36558fb6b3cd4c21185dec26566926213fb69, labels e3245715945c9ad51b4e4a74cea36494824bb7f7a5abe522d54429064fb7e678. Sealed set C unscored. Hashes cases 09da7b26755283b5920b138e4230990f133a89761c7481cee9b5656eb8179852, labels 6f5f054efb633cafaa88b039d9d63c08c6f9079dd904fb33ad38bf5259c1fca5.
 
 TRAIL pinned commit 0ffbed9db859b4a66250dc783fa4dccf86869595, archive SHA256 407364b0ea256bc3c2630deb2e53a1622fc3bf85245c56518ea4c8b273c60d85, JSON only, no upstream code executed. Paired 147, annotated 143, error free 4, parse errors 1, exact earliest span 1 of 143, any annotated span 10 of 143, baselines 0 and 0, uncertain 147. GAIA paired 116 exact 1 any 5. SWE Bench paired 31 exact 0 any 5. No false alarm claim from 4 error free runs. Raw data not committed.
+
+
+## Round 4 false alarm repair
+
+Tau-bench passing historical runs, same 1183 runs and scorer: round 3 public commit 35f65f6 false alarms 134, clean 997, uncertain 52, by class ignored_tool_error 117, hallucinated_fact 15, bad_argument 1, silent_success_claim 1. Round 4 local engine false alarms 20, clean 1135, uncertain 28, by class hallucinated_fact 14, ignored_tool_error 6. Gate at most 23 passed. Tau is development data.
+
+Set A round 4 exact 143 of 145, healthy false alarms 0 of 169. A gate not worse by more than 5 percent passed. Set B not opened, printed, sampled, tuned on or rescored in round 4; prior reported B exact 39 of 150, healthy false alarms 52 of 240 stands unchanged. Set C and sealed_generator.py removed from working tree, hashes in sealed_manifest.json, remains in public git history, unscored until freeze, publicly available, not sealed. Set D outside repo, fresh session, 150 cases, cases sha256 77508205b23ed91ad30f1265ef7d1dfd2372c983f14233764a8acb3cd1d17db6, labels sha256 aafd2796725149d6e2889544e16d4e242edd8a0cf02c6dad3bf3eb4d37bfba24, unscored.
+
+Format generator synthetic tuning 560 cases, healthy twins: exact 312, failure exact 111 of 280, failure uncertain 31, failure clean 72, failure wrong step 66, healthy clean 201 of 280, healthy uncertain 64, healthy false alarms 15. By container exact events 41 of 80, OpenAI messages 37, OpenTelemetry 44, spans 41, steps 52, TrajectDB rows 46, trajectory 51.
+
+Practice runs: none received, counts none. Local semantic model: none available, investigator remains opt in and off by default, judge and practice data never go to a hosted model.
