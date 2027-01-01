@@ -21,7 +21,7 @@ main{max-width:1180px;margin:auto;padding:18px 22px 56px;display:grid;grid-templ
 <main>
 <section class="card">
 <h2>Judge Route</h2>
-<p class="muted">Choose a synthetic example, upload a JSON or JSON lines run, or paste a TrajectDB export. Hosted page mode is file mode and uploads reach the server. Do not upload private runs. The hosted function stores and logs no bodies. TrajectDB mode runs locally through the CLI against TrajectDB v1.14.2. Investigator is off here. Never send practice or judge data to a free cloud model without organiser permission; free tier text may be used by the provider and read by people.</p>
+<p class="muted">Choose a synthetic example, upload a JSON or JSON lines run, or paste a TrajectDB export. Server mode is file mode and uploads reach the server; GitHub Pages static mode runs the same Python engine in your browser and uploads stay on this device. Do not upload private runs to server mode. The hosted function stores and logs no bodies. TrajectDB mode runs locally through the CLI against TrajectDB v1.14.2. Investigator is off here. Never send practice or judge data to a free cloud model without organiser permission; free tier text may be used by the provider and read by people.</p>
 <label for="example">Synthetic example</label>
 <select id="example">
 <option value="failure">Ignored booking error</option>
@@ -33,7 +33,7 @@ main{max-width:1180px;margin:auto;padding:18px 22px 56px;display:grid;grid-templ
 <input id="file" type="file" accept=".json,.jsonl,application/json">
 <label for="folder">Folder summary</label>
 <input id="folder" type="file" webkitdirectory multiple accept=".json,.jsonl,application/json">
-<p class="muted">Choose a folder to evaluate every JSON and JSON lines run in it, up to 50 files, and see clean, failure, uncertain and recovered counts. Files reach the server one by one. Do not use private runs here.</p>
+<p class="muted">Choose a folder to evaluate every JSON and JSON lines run in it, up to 50 files, and see clean, failure, uncertain and recovered counts. In server mode files reach the server one by one; in GitHub Pages static mode they stay in your browser. Do not use private runs in server mode.</p>
 <div id="folderSummary"></div>
 <label for="input">Recorded run JSON</label>
 <textarea id="input" spellcheck="false"></textarea>
@@ -69,9 +69,7 @@ async function summariseFolder(files){
  const classes={};let firstFailure=null,firstReport=null;
  for(const file of runs){
   try{
-   const response=await fetch('/api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:await file.text()});
-   const report=await response.json();
-   if(!response.ok)throw new Error('evaluation failed');
+   const report=await evaluateText(await file.text());
    if(!firstReport)firstReport=report;
    if(counts[report.status]!==undefined)counts[report.status]++;else counts.error++;
    counts.recovered+=(report.recovered_events||[]).length;
@@ -115,13 +113,74 @@ function render(report){
  <h2>Timeline</h2><div class="timeline">${steps||'<p class="muted">No recorded steps.</p>'}</div>
  <h2>Evidence Chain</h2>${chainHtml}<p class="muted">Constraints, provenance, effects and claims. Tainted values appear only in the final answer.</p><details><summary>Typed evidence ledger</summary><pre>${esc(JSON.stringify(report.evidence_ledger||{},null,2))}</pre></details><h2>TrajectDB Query</h2><div class="evidence">${esc(report.trajectdb_query||'No query.')}</div><p class="muted">Query and timeline are inspection evidence. TrajectDB does not improve verdicts; file and TrajectDB verdicts match by construction when readback is faithful.</p><h2>Future AGI Evaluation</h2><p class="muted">${esc(report.futureagi?.separation||'')}</p><details><summary>Future AGI payload</summary><pre>${esc(JSON.stringify(report.futureagi_payload||report.futureagi,null,2))}</pre></details>`;
 }
+let staticEnginePromise=null;
+async function loadStaticEngine(){
+ if(staticEnginePromise)return staticEnginePromise;
+ staticEnginePromise=(async()=>{
+  message.textContent='Loading static browser engine...';
+  const base='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=base+'pyodide.js';script.onload=resolve;script.onerror=()=>reject(new Error('Static engine failed to load'));document.head.appendChild(script)});
+  const pyodide=await loadPyodide({indexURL:base});
+  const modules=['__init__.py','models.py','loader.py','checks.py','claims.py','evidence.py','trajectdb.py','verdict.py','futureagi.py'];
+  pyodide.FS.mkdirTree('/engine/traceproof');
+  for(const name of modules){
+   const response=await fetch('engine/traceproof/'+name);
+   if(!response.ok)throw new Error('Static engine file missing: '+name);
+   pyodide.FS.writeFile('/engine/traceproof/'+name,await response.text());
+  }
+  pyodide.runPython("import sys; sys.path.insert(0,'/engine')");
+  return pyodide;
+ })();
+ return staticEnginePromise;
+}
+async function staticEvaluate(text){
+ const pyodide=await loadStaticEngine();
+ pyodide.globals.set('traceproof_input',text);
+ const output=pyodide.runPython(`
+import json
+from traceproof.loader import run_from_data
+from traceproof.verdict import judge
+from traceproof.futureagi import build_evaluation_payload, futureagi_state
+text=traceproof_input.strip()
+try:
+    data=json.loads(text)
+except json.JSONDecodeError:
+    rows=[json.loads(line) for line in text.splitlines() if line.strip()]
+    if rows and isinstance(rows[0],dict) and any(isinstance(rows[0].get(key),list) for key in ('steps','spans','events','messages','trajectory')):
+        if len(rows)>1: raise ValueError('JSON lines contains multiple runs')
+        data=rows[0]
+    else:
+        data=rows
+run=run_from_data(data)
+verdict=judge(run)
+report=verdict.to_dict()
+report['source_shape']=run.source_shape
+report['run']=run.to_dict()
+report['futureagi']=futureagi_state()
+report['futureagi_payload']=build_evaluation_payload(run,verdict)
+report['mode']='github_pages_static'
+json.dumps(report)
+`);
+ return JSON.parse(output);
+}
+async function evaluateText(text){
+ if(location.hostname.endsWith('github.io'))return staticEvaluate(text);
+ try{
+  const response=await fetch('api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:text});
+  const report=await response.json();
+  if(response.ok)return report;
+  if(![404,405,501].includes(response.status))throw new Error(report.reason||'Evaluation failed');
+ }catch(error){
+  if(error instanceof TypeError||/failed to fetch/i.test(error.message))return staticEvaluate(text);
+  throw error;
+ }
+ return staticEvaluate(text);
+}
 async function evaluate(){
  message.textContent='Evaluating...';
  try{
-  const response=await fetch('/api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:input.value});
-  const report=await response.json();
-  if(!response.ok)throw new Error(report.reason||'Evaluation failed');
-  render(report);message.textContent='Evaluation complete.';
+  const report=await evaluateText(input.value);
+  render(report);message.textContent=report.mode==='github_pages_static'?'Evaluation complete in static browser mode. Upload stayed on this device.':'Evaluation complete.';
  }catch(error){message.textContent=error.message}
 }
 document.querySelector('#run').addEventListener('click',evaluate);
