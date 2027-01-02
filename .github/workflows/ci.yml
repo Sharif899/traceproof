@@ -10,8 +10,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install pytest
+      - run: python -m pip install pytest agent-learning-kit==0.3.8
       - run: python -m pytest -q
+      - name: FutureAGI CI check
+        run: python tools/futureagi_ci_check.py
       - run: PYTHONPATH=src python -m traceproof.cli examples/clean_booking.json
       - run: PYTHONPATH=src python -m traceproof.cli examples/ignored_error.json --payload
       - run: PYTHONPATH=src python -m traceproof.cli --benchmark
