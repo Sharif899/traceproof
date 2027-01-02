@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         batch_parser = argparse.ArgumentParser(prog="traceproof batch")
         batch_parser.add_argument("folder")
         batch_parser.add_argument("--out", default="traceproof_results")
-        batch_parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Default exclude_task counts the first recorded step after the opening task message as step 1.")
+        batch_parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Leading system messages are context in every convention. Default exclude_task counts the first recorded agent step after the opening task message as step 1.")
         batch_args = batch_parser.parse_args(raw_argv[1:])
         try:
             result = batch_folder(batch_args.folder, batch_args.out, numbering=batch_args.step_numbering)
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("run", nargs="?", help="JSON or JSON lines recorded agent run")
     parser.add_argument("--compare", help="Optional good run JSON for split point comparison")
-    parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Default exclude_task counts the first recorded step after the opening task message as step 1. include_task counts the opening task message as step 1. zero_based counts the first recorded step after the opening task message as step 0.")
+    parser.add_argument("--step-numbering", choices=("exclude_task", "include_task", "zero_based"), default="exclude_task", help="Step numbering convention. Leading system messages are context in every convention. Default exclude_task counts the first recorded agent step after the opening task message as step 1. include_task counts the opening task message as step 1. zero_based counts the first recorded agent step after the opening task message as step 0.")
     parser.add_argument("--step-offset", type=int, default=0, help="Added to reported step numbers only, matching tools practice_score step offset. Run position, source step and span id are unchanged.")
     parser.add_argument(
         "--futureagi",

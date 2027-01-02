@@ -475,10 +475,15 @@ def _otel_steps(data: dict[str, Any]) -> list[Any] | None:
 def run_from_data(data: Any, source_shape: str = "json", numbering: str = "exclude_task") -> Run:
     """Numbering convention is explicit, never silent.
 
-    Default exclude_task: the opening task message is context and the
-    first recorded step after it is step 1. include_task counts the
+    Leading system messages are context, not agent steps, in every
+    convention, so they never offset numbering. Default exclude_task:
+    the opening task message is also context and the first recorded
+    agent step after it is step 1, matching the organiser guidance
+    that precise step matching starts at 1. include_task counts the
     opening task message as step 1. zero_based excludes the opening
-    task message and numbers the first recorded step as step 0.
+    task message and numbers the first recorded agent step as step 0.
+    A system message later in the run keeps its number, because it
+    arrived during the run and can be evidence.
     """
     if numbering not in NUMBERING_CHOICES:
         raise ValueError(f"numbering must be one of {NUMBERING_CHOICES}")
@@ -523,6 +528,13 @@ def run_from_data(data: Any, source_shape: str = "json", numbering: str = "exclu
     flat_steps = _flatten_steps(raw_steps, base_path)
     # Header and root span records carry task metadata, not display steps.
     flat_steps = [step for step in flat_steps if not (step.kind in {"header", "root"} or step.name.lower() in {"run_header", "agent_run", "root_span"})]
+    # Leading system messages set up the agent. They are not agent
+    # steps and must not push the first agent step past step 1.
+    leading_system = 0
+    while leading_system < len(flat_steps) and flat_steps[leading_system].kind == "system":
+        leading_system += 1
+    if leading_system:
+        flat_steps = flat_steps[leading_system:]
     steps = _order_and_number(flat_steps)
 
     metadata: dict[str, Any] = {}
@@ -587,8 +599,10 @@ def run_from_data(data: Any, source_shape: str = "json", numbering: str = "exclu
                 ):
                     final_answer = _as_text(step.output)
                     break
-    # Numbering convention: default exclude_task treats the initial
-    # user task event as context, not a numbered trajectory step.
+    # Numbering convention: leading system messages were already
+    # excluded above. Default exclude_task also treats the initial
+    # user task event as context, not a numbered trajectory step, so
+    # the first agent step is step 1.
     # Later user turns keep their numbers. include_task and zero_based
     # are explicit caller choices documented in run_from_data.
     if numbering in {"exclude_task", "zero_based"} and steps and task and steps[0].kind == "user" and _as_text(steps[0].output).strip() == task.strip():
@@ -596,6 +610,7 @@ def run_from_data(data: Any, source_shape: str = "json", numbering: str = "exclu
     elif numbering == "zero_based":
         steps = _order_and_number(list(steps), start=0)
     metadata["numbering"] = numbering
+    metadata["leading_system_messages_excluded"] = leading_system
     return Run(
         run_id=str(_first(container, ("run_id", "trace_id", "id", "trajectory_id"), "run")),
         task=task,
